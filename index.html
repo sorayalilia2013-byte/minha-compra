@@ -1,8 +1,3 @@
-Aqui está o código HTML completo e corrigido do Catálogo Digital Atacado — DCN Informática (index.html), com:
- * Renderização sempre visível no Safari/iPhone: load(), renderCats(), renderGrid() e renderCart() isolados em try/catch para não deixar a grade em 0 produto(s) nem ocultar categorias se o localStorage falhar.
- * Fallback garantido + aviso claro: se dcn_prods_v4 estiver vazio ou corrompido, carrega os produtos padrão da DCN Informática e exibe um aviso com botão de restauração.
- * Migração automática do v3: recupera produtos, WhatsApp e logo salvos em dcn_catalogo_v3 e dcn_settings_v3.
- * Edição segura no Admin: preenche os 4 campos de fotos, atualiza o título do formulário, rola o modal para o topo e evita duplicação ao salvar.
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -496,4 +491,3 @@ Aqui está o código HTML completo e corrigido do Catálogo Digital Atacado — 
   </script>
 </body>
 </html>
-
