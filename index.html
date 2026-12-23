@@ -2,284 +2,287 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Catálogo Digital Atacado — DCN Informática</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DCN Informática — Catálogo Atacado</title>
   <style>
-    :root {
-      --red: #C8102E;
-      --red-dark: #9E0B22;
-      --black: #111111;
-      --gray-700: #374151;
-      --gray-500: #6B7280;
-      --gray-200: #E5E7EB;
-      --gray-100: #F3F4F6;
-      --white: #FFFFFF;
-      --green: #16A34A;
-      --shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
-      --radius: 12px;
+    :root { --red:#C8102E; --black:#111; --gray:#6B7280; --border:#E5E7EB; --bg:#F8F9FA; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family: Arial, Helvetica, sans-serif; background:var(--bg); color:var(--black); padding-bottom:90px; }
+    header { background:#fff; border-bottom:3px solid var(--red); position:sticky; top:0; z-index:20; }
+    .wrap { max-width:1160px; margin:0 auto; padding:12px 16px; }
+    .top { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .brand { display:flex; align-items:center; gap:10px; }
+    .badge { background:var(--red); color:#fff; font-weight:900; padding:8px 12px; border-radius:8px; }
+    .btn { border:none; border-radius:8px; padding:9px 13px; font-weight:700; cursor:pointer; font-size:13px; }
+    .btn-red { background:var(--red); color:#fff; }
+    .btn-dark { background:var(--black); color:#fff; }
+    .btn-light { background:#fff; color:var(--black); border:1px solid var(--border); }
+    .controls { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
+    input, select { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; font-size:14px; background:#fff; }
+    .cats { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; }
+    .cat { flex:0 0 auto; padding:7px 13px; border-radius:999px; border:1px solid var(--border); background:#fff; font-weight:700; font-size:12px; cursor:pointer; }
+    .cat.active { background:var(--red); color:#fff; border-color:var(--red); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:14px; margin-top:14px; }
+    .card { background:#fff; border:1px solid var(--border); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }
+    .thumb { position:relative; aspect-ratio:4/3; background:#18181B; color:#fff; display:flex; align-items:center; justify-content:center; text-align:center; padding:14px; overflow:hidden; }
+    .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+    .thumb-label { font-weight:800; font-size:15px; line-height:1.3; }
+    .photo-bar { display:flex; gap:4px; padding:6px 10px; background:#F3F4F6; border-bottom:1px solid var(--border); }
+    .photo-dot { flex:1; height:5px; border-radius:99px; background:#D1D5DB; border:none; cursor:pointer; }
+    .photo-dot.active { background:var(--red); }
+    .body { padding:12px; display:flex; flex-direction:column; gap:8px; flex:1; }
+    .cat-tag { color:var(--red); font-size:11px; font-weight:800; text-transform:uppercase; }
+    .title { font-size:15px; font-weight:800; }
+    .desc { font-size:12.5px; color:var(--gray); flex:1; }
+    .price { font-size:19px; font-weight:900; }
+    .actions { display:flex; gap:6px; }
+    .actions .btn { flex:1; }
+    .fab { position:fixed; right:16px; bottom:16px; background:var(--red); color:#fff; border:none; border-radius:999px; padding:13px 18px; font-weight:800; box-shadow:0 8px 20px rgba(0,0,0,.2); cursor:pointer; z-index:30; }
+    .modal { position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; padding:14px; z-index:50; }
+    .modal.open { display:flex; }
+    .box { background:#fff; border-radius:14px; width:100%; max-width:680px; max-height:90vh; overflow:auto; padding:18px; }
+    .row { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; }
+    .cart-item { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px; }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+    @media (max-width:600px) { .form-grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="top">
+        <div class="brand">
+          <div class="badge">DCN</div>
+          <div>
+            <div style="font-weight:900;font-size:16px;">DCN Informática</div>
+            <div style="font-size:11px;color:var(--red);font-weight:700;">CATÁLOGO ATACADO</div>
+          </div>
+        </div>
+        <button class="btn btn-dark" id="openAdmin">Admin</button>
+      </div>
+      <div class="controls">
+        <input type="search" id="search" placeholder="Buscar placa de vídeo, kit, memória..." />
+        <div class="cats" id="cats"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="row" style="margin-top:12px;font-size:13px;color:var(--gray);">
+      <span id="count">0 produto(s)</span>
+      <span id="statusMsg"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </main>
+
+  <button class="fab" id="openCart">Carrinho (<span id="cartQty">0</span>) — <span id="cartTotal">R$ 0,00</span></button>
+
+  <!-- Carrinho -->
+  <div class="modal" id="cartModal">
+    <div class="box" style="max-width:460px;">
+      <div class="row"><h3>Seu Pedido</h3><button class="btn btn-light" data-close="cartModal">Fechar</button></div>
+      <div id="cartList"></div>
+      <div class="row" style="margin-top:14px;font-weight:900;font-size:17px;"><span>Total</span><span id="cartSum">R$ 0,00</span></div>
+      <input type="text" id="clientName" placeholder="Seu nome / Loja" style="margin-bottom:10px;" />
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn btn-red" id="sendWa">Enviar no WhatsApp</button>
+        <button class="btn btn-dark" id="printPdf">Gerar / Imprimir PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin -->
+  <div class="modal" id="adminModal">
+    <div class="box">
+      <div class="row"><h3>Painel Admin — DCN</h3><button class="btn btn-light" data-close="adminModal">Fechar</button></div>
+      <form id="prodForm" style="background:#F9FAFB;padding:12px;border-radius:10px;border:1px solid var(--border);margin-bottom:14px;">
+        <input type="hidden" id="editId" />
+        <div class="form-grid">
+          <input type="text" id="pName" placeholder="Nome do produto *" required />
+          <select id="pCat"></select>
+          <input type="number" step="0.01" id="pPrice" placeholder="Preço atacado (R$) *" required />
+          <input type="text" id="pDesc" placeholder="Descrição curta" />
+          <input type="text" id="pPhoto1" placeholder="URL Foto 1 (opcional)" />
+          <input type="text" id="pPhoto2" placeholder="URL Foto 2 (opcional)" />
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-red" type="submit">Salvar Produto</button>
+          <button class="btn btn-light" type="button" id="clearForm">Limpar</button>
+          <button class="btn btn-light" type="button" id="resetCat">Restaurar Padrão</button>
+        </div>
+      </form>
+      <div class="form-grid" style="margin-bottom:10px;">
+        <input type="text" id="waPhone" placeholder="WhatsApp loja (ex: 5585999999999)" />
+        <button class="btn btn-dark" type="button" id="saveWa">Salvar WhatsApp</button>
+      </div>
+      <div id="adminList"></div>
+    </div>
+  </div>
+
+  <script>
+    const CATS = ['Placas de Vídeo','Kits Upgrade','Placas-mãe','Processadores','Memória RAM','Gabinetes','Fontes','Armazenamento','Periféricos','Monitores'];
+    const KEY_P = 'dcn_prods_v4';
+    const KEY_W = 'dcn_wa_v4';
+    const DEFAULTS = [
+      { id:'1', name:'GTX 750 4GB Revenger', cat:'Placas de Vídeo', price:460, desc:'4GB GDDR5, 128-bit, HDMI / DVI / VGA.', photos:[], slide:0 },
+      { id:'2', name:'RX 550 4GB PCIEX', cat:'Placas de Vídeo', price:525, desc:'4GB GDDR5, PCIe 3.0, HDMI / DP / DVI.', photos:[], slide:0 },
+      { id:'3', name:'GTX 750 Ti 4GB Delta', cat:'Placas de Vídeo', price:560, desc:'4GB GDDR5, 128-bit, pronta entrega.', photos:[], slide:0 },
+      { id:'4', name:'Kit A520 + Ryzen 5 5500 + 16GB', cat:'Kits Upgrade', price:1490, desc:'Combo AM4 DDR4 3200MHz.', photos:[], slide:0 },
+      { id:'5', name:'Placa-mãe A520 AM4', cat:'Placas-mãe', price:389, desc:'Slot M.2 NVMe, 2x DDR4.', photos:[], slide:0 },
+      { id:'6', name:'Memória RAM 8GB DDR4 3200MHz', cat:'Memória RAM', price:119, desc:'Desktop alta compatibilidade.', photos:[], slide:0 }
+    ];
+
+    let products = [];
+    let cart = [];
+    let activeCat = 'Todos';
+    let waPhone = '5585999999999';
+
+    const brl = v => Number(v || 0).toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
+    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+    function load() {
+      products = DEFAULTS.map(x => ({ ...x, photos:[...x.photos], slide:0 }));
+      try {
+        const raw = localStorage.getItem(KEY_P);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) products = parsed.map(p => ({ ...p, slide:0 }));
+        }
+        const w = localStorage.getItem(KEY_W);
+        if (w) waPhone = w;
+      } catch (e) {
+        document.getElementById('statusMsg').textContent = 'Modo memória (storage bloqueado)';
+      }
+      document.getElementById('waPhone').value = waPhone;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: #F8F9FA;
-      color: var(--black);
-      padding-bottom: 96px;
-      -webkit-font-smoothing: antialiased;
+    function save() {
+      try { localStorage.setItem(KEY_P, JSON.stringify(products)); } catch (e) {}
     }
 
-    header {
-      background: var(--white);
-      border-bottom: 3px solid var(--red);
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-    }
-    .header-inner {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .brand-logo { height: 44px; max-width: 160px; object-fit: contain; border-radius: 6px; }
-    .brand-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--red);
-      color: var(--white);
-      font-weight: 900;
-      font-size: 18px;
-      padding: 8px 12px;
-      border-radius: 8px;
-      letter-spacing: 0.5px;
-    }
-    .brand-text h1 { font-size: 16px; font-weight: 800; line-height: 1.1; color: var(--black); }
-    .brand-text span { font-size: 11px; color: var(--red); font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; }
-
-    .btn {
-      border: none;
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: background 0.15s, transform 0.1s;
-    }
-    .btn:active { transform: scale(0.98); }
-    .btn-primary { background: var(--red); color: var(--white); }
-    .btn-primary:hover { background: var(--red-dark); }
-    .btn-dark { background: var(--black); color: var(--white); }
-    .btn-outline { background: var(--white); color: var(--black); border: 1.5px solid var(--gray-200); }
-    .btn-green { background: var(--green); color: var(--white); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; }
-
-    .notice-banner {
-      max-width: 1200px;
-      margin: 12px auto 0;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: #FEF2F2;
-      border: 1px solid #FECACA;
-      color: #991B1B;
-      font-size: 13px;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .notice-banner.show { display: flex; }
-
-    .controls-bar { max-width: 1200px; margin: 16px auto 0; padding: 0 16px; }
-    .search-box {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1.5px solid var(--gray-200);
-      border-radius: 10px;
-      font-size: 14px;
-      background: var(--white);
-      margin-bottom: 12px;
-      outline: none;
-    }
-    .search-box:focus { border-color: var(--red); }
-    .categories { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
-    .categories::-webkit-scrollbar { display: none; }
-    .cat-btn {
-      flex: 0 0 auto;
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1.5px solid var(--gray-200);
-      background: var(--white);
-      color: var(--gray-700);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .cat-btn.active { background: var(--red); color: var(--white); border-color: var(--red); }
-
-    main { max-width: 1200px; margin: 14px auto; padding: 0 16px; }
-    .section-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      font-size: 13px;
-      color: var(--gray-500);
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 16px; }
-    .card {
-      background: var(--white);
-      border: 1px solid var(--gray-200);
-      border-radius: var(--radius);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    function renderCats() {
+      const el = document.getElementById('cats');
+      el.innerHTML = ['Todos', ...CATS].map(c => `<button class="cat ${activeCat===c?'active':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+      el.querySelectorAll('.cat').forEach(b => b.onclick = () => { activeCat = b.dataset.c; renderCats(); renderGrid(); });
+      document.getElementById('pCat').innerHTML = CATS.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
     }
 
-    .card-carousel {
-      position: relative;
-      background: #111827;
-      aspect-ratio: 4/3;
-      overflow: hidden;
-      touch-action: pan-y;
-      cursor: grab;
-      user-select: none;
-    }
-    .card-carousel.dragging { cursor: grabbing; }
-    .carousel-track { display: flex; height: 100%; width: 100%; transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
-    .carousel-slide { flex: 0 0 100%; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
-    .carousel-slide img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-    .carousel-arrow {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: none;
-      background: rgba(17, 17, 17, 0.62);
-      color: #fff;
-      font-size: 16px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 3;
-    }
-    .carousel-arrow.prev { left: 8px; }
-    .carousel-arrow.next { right: 8px; }
-    .carousel-dots {
-      position: absolute;
-      bottom: 8px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      gap: 5px;
-      background: rgba(17,17,17,0.55);
-      padding: 4px 8px;
-      border-radius: 999px;
-      z-index: 3;
-    }
-    .carousel-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.45); border: none; padding: 0; cursor: pointer; }
-    .carousel-dot.active { width: 14px; border-radius: 999px; background: var(--red); }
-    .photo-count {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      background: rgba(17,17,17,0.78);
-      color: #fff;
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      z-index: 3;
-      pointer-events: none;
+    function renderGrid() {
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      const list = products.filter(p => (activeCat==='Todos' || p.cat===activeCat) && (!q || (p.name+p.desc+p.cat).toLowerCase().includes(q)));
+      document.getElementById('count').textContent = `${list.length} produto(s)`;
+      const grid = document.getElementById('grid');
+      if (!list.length) {
+        grid.innerHTML = '<p style="color:#6B7280;padding:24px;">Nenhum produto encontrado.</p>';
+        return;
+      }
+      grid.innerHTML = list.map(p => {
+        const photos = (p.photos && p.photos.length) ? p.photos : [null, null, null, null];
+        const idx = p.slide || 0;
+        const current = photos[idx] || photos[0];
+        const media = current
+          ? `<img src="${esc(current)}" alt="${esc(p.name)}" onerror="this.style.display='none'" />`
+          : `<div class="thumb-label">${esc(p.name)}<br><small style="opacity:.75;font-weight:400;">Foto ${idx+1} / 4</small></div>`;
+        return `
+          <article class="card">
+            <div class="thumb">${media}</div>
+            <div class="photo-bar">
+              ${[0,1,2,3].map(i => `<button class="photo-dot ${i===idx?'active':''}" data-p="${p.id}" data-i="${i}"></button>`).join('')}
+            </div>
+            <div class="body">
+              <div class="cat-tag">${esc(p.cat)}</div>
+              <div class="title">${esc(p.name)}</div>
+              <div class="desc">${esc(p.desc || '')}</div>
+              <div class="price">${brl(p.price)}</div>
+              <div class="actions">
+                <button class="btn btn-red" data-add="${p.id}">+ Carrinho</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+      grid.querySelectorAll('.photo-dot').forEach(d => d.onclick = () => {
+        const p = products.find(x => x.id === d.dataset.p);
+        if (p) { p.slide = Number(d.dataset.i); renderGrid(); }
+      });
+      grid.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
+        const p = products.find(x => x.id === b.dataset.add);
+        if (!p) return;
+        const item = cart.find(c => c.id === p.id);
+        if (item) item.qty += 1; else cart.push({ id:p.id, name:p.name, price:p.price, qty:1 });
+        renderCart();
+      });
     }
 
-    .card-body { padding: 12px; display: flex; flex-direction: column; flex: 1; }
-    .card-cat { font-size: 11px; font-weight: 700; color: var(--red); text-transform: uppercase; margin-bottom: 4px; }
-    .card-title { font-size: 15px; font-weight: 700; color: var(--black); margin-bottom: 6px; line-height: 1.25; cursor: pointer; }
-    .card-desc { font-size: 12.5px; color: var(--gray-500); margin-bottom: 12px; line-height: 1.4; flex: 1; }
-    .card-price { font-size: 20px; font-weight: 900; color: var(--black); margin-bottom: 10px; }
-    .card-price small { display: block; font-size: 11px; font-weight: 600; color: var(--gray-500); }
-    .card-actions { display: flex; gap: 6px; }
-    .card-actions .btn { flex: 1; }
+    function renderCart() {
+      const qty = cart.reduce((s,i)=>s+i.qty,0);
+      const sum = cart.reduce((s,i)=>s+i.qty*i.price,0);
+      document.getElementById('cartQty').textContent = qty;
+      document.getElementById('cartTotal').textContent = brl(sum);
+      document.getElementById('cartSum').textContent = brl(sum);
+      document.getElementById('cartList').innerHTML = cart.length
+        ? cart.map(i => `<div class="cart-item"><span>${i.qty}x ${esc(i.name)}</span><strong>${brl(i.qty*i.price)}</strong></div>`).join('')
+        : '<p style="color:#6B7280;font-size:13px;">Carrinho vazio.</p>';
+    }
 
-    .fab-cart {
-      position: fixed;
-      bottom: 18px;
-      right: 18px;
-      background: var(--red);
-      color: var(--white);
-      border: none;
-      border-radius: 999px;
-      padding: 14px 20px;
-      font-size: 14px;
-      font-weight: 800;
-      box-shadow: 0 8px 24px rgba(200, 16, 46, 0.35);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      z-index: 45;
+    function renderAdmin() {
+      document.getElementById('adminList').innerHTML = products.map(p => `
+        <div class="cart-item">
+          <div><strong>${esc(p.name)}</strong><br><small style="color:#6B7280;">${esc(p.cat)} • ${brl(p.price)}</small></div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-light" data-edit="${p.id}">Editar</button>
+            <button class="btn btn-red" data-del="${p.id}">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+      document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => {
+        const p = products.find(x => x.id === b.dataset.edit);
+        if (!p) return;
+        editId.value = p.id; pName.value = p.name; pCat.value = p.cat; pPrice.value = p.price; pDesc.value = p.desc || '';
+        pPhoto1.value = (p.photos && p.photos[0]) || ''; pPhoto2.value = (p.photos && p.photos[1]) || '';
+      });
+      document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+        products = products.filter(x => x.id !== b.dataset.del);
+        save(); renderGrid(); renderAdmin();
+      });
     }
-    .fab-badge { background: var(--black); color: var(--white); border-radius: 999px; padding: 2px 8px; font-size: 12px; }
 
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.6);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-      padding: 14px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--white);
-      border-radius: 14px;
-      width: 100%;
-      max-width: 780px;
-      max-height: 92vh;
-      overflow-y: auto;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
-    }
-    .modal-sm { max-width: 460px; }
-    .modal-header {
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--gray-200);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      background: var(--white);
-      z-index: 5;
-    }
-    .modal-header h2 { font-size: 17px; font-weight: 800; }
-    .close-btn { border: none; background: var(--gray-100); color: var(--black); width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; }
-    .modal-body { padding: 18px; }
+    document.getElementById('search').oninput = renderGrid;
+    document.getElementById('openCart').onclick = () => { renderCart(); cartModal.classList.add('open'); };
+    document.getElementById('openAdmin').onclick = () => { renderAdmin(); adminModal.classList.add('open'); };
+    document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => document.getElementById(b.dataset.close).classList.remove('open'));
+    document.getElementById('clearForm').onclick = () => { prodForm.reset(); editId.value = ''; };
+    document.getElementById('resetCat').onclick = () => { localStorage.removeItem(KEY_P); load(); save(); renderGrid(); renderAdmin(); };
+    document.getElementById('saveWa').onclick = () => { waPhone = waPhoneInput().replace(/\D/g,''); localStorage.setItem(KEY_W, waPhone); alert('WhatsApp salvo!'); };
+    function waPhoneInput() { return document.getElementById('waPhone').value; }
 
-    .detail-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    @media (max-width: 700px) { .detail-layout { grid-template-columns: 1fr; } }
-    .detail-carousel {
-      position: relative;
-      border-radius: 10px;
-      border: 1px solid var(--gray-200);
-      overflow: hidden;
-      background: #111827;
-      aspect-ratio
+    prodForm.onsubmit = e => {
+      e.preventDefault();
+      const photos = [pPhoto1.value.trim(), pPhoto2.value.trim()].filter(Boolean);
+      const rec = { id: editId.value || String(Date.now()), name: pName.value.trim(), cat: pCat.value, price: parseFloat(pPrice.value)||0, desc: pDesc.value.trim(), photos, slide:0 };
+      const idx = products.findIndex(x => x.id === rec.id);
+      if (idx >= 0) products[idx] = rec; else products.unshift(rec);
+      save(); renderGrid(); renderAdmin(); prodForm.reset(); editId.value = '';
+    };
+
+    sendWa.onclick = () => {
+      if (!cart.length) return alert('Carrinho vazio.');
+      const cli = clientName.value.trim() || 'Cliente';
+      const lines = ['*PEDIDO ATACADO — DCN INFORMÁTICA*', `Cliente: ${cli}`, `Itens: ${cart.length}`, ...cart.map((i,idx)=>`${idx+1}. ${i.qty}x ${i.name} = ${brl(i.qty*i.price)}`), `Total: ${brl(cart.reduce((s,i)=>s+i.qty*i.price,0))}`];
+      window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
+    };
+
+    printPdf.onclick = () => {
+      const w = window.open('', '_blank');
+      if (!w) return alert('Permita pop-ups.');
+      w.document.write(`<h2>DCN Informática — Pedido</h2><p>Itens: ${cart.length}</p>` + cart.map(i=>`<p>${i.qty}x ${i.name} — ${brl(i.qty*i.price)}</p>`).join('') + `<h3>Total: ${brl(cart.reduce((s,i)=>s+i.qty*i.price,0))}</h3><script>window.print()<\/script>`);
+      w.document.close();
+    };
+
+    load();
+    renderCats();
+    renderGrid();
+    renderCart();
+  </script>
+</body>
+</html>
