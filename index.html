@@ -1,3 +1,8 @@
+Aqui está o código HTML completo e corrigido do Catálogo Digital Atacado — DCN Informática (index.html), com:
+ * Renderização sempre visível no Safari/iPhone: load(), renderCats(), renderGrid() e renderCart() isolados em try/catch para não deixar a grade em 0 produto(s) nem ocultar categorias se o localStorage falhar.
+ * Fallback garantido + aviso claro: se dcn_prods_v4 estiver vazio ou corrompido, carrega os produtos padrão da DCN Informática e exibe um aviso com botão de restauração.
+ * Migração automática do v3: recupera produtos, WhatsApp e logo salvos em dcn_catalogo_v3 e dcn_settings_v3.
+ * Edição segura no Admin: preenche os 4 campos de fotos, atualiza o título do formulário, rola o modal para o topo e evita duplicação ao salvar.
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -136,4 +141,359 @@
   </div>
 
   <script>
-    const CATS = ['Placas de Vídeo','
+    const CATS = ['Placas de Vídeo','Kits Upgrade','Placas-mãe','Processadores','Memória RAM','Gabinetes','Fontes','Armazenamento','Periféricos','Monitores'];
+    const KEY_P = 'dcn_prods_v4';
+    const KEY_W = 'dcn_wa_v4';
+    const KEY_L = 'dcn_logo_v4';
+    const LEGACY_P = 'dcn_catalogo_v3';
+    const LEGACY_S = 'dcn_settings_v3';
+
+    const DEFAULTS = [
+      { id:'1', name:'GTX 750 4GB Revenger', cat:'Placas de Vídeo', price:460, desc:'4GB GDDR5, 128-bit, HDMI / DVI / VGA.', photos:[], slide:0 },
+      { id:'2', name:'RX 550 4GB PCIEX', cat:'Placas de Vídeo', price:525, desc:'4GB GDDR5, PCIe 3.0, HDMI / DP / DVI.', photos:[], slide:0 },
+      { id:'3', name:'GTX 750 Ti 4GB Delta', cat:'Placas de Vídeo', price:560, desc:'4GB GDDR5, 128-bit, pronta entrega.', photos:[], slide:0 },
+      { id:'4', name:'Kit A520 + Ryzen 5 5500 + 16GB', cat:'Kits Upgrade', price:1490, desc:'Combo AM4 DDR4 3200MHz.', photos:[], slide:0 },
+      { id:'5', name:'Placa-mãe A520 AM4', cat:'Placas-mãe', price:389, desc:'Slot M.2 NVMe, 2x DDR4.', photos:[], slide:0 },
+      { id:'6', name:'Memória RAM 8GB DDR4 3200MHz', cat:'Memória RAM', price:119, desc:'Desktop alta compatibilidade.', photos:[], slide:0 }
+    ];
+
+    let products = [];
+    let cart = [];
+    let activeCat = 'Todos';
+    let waPhone = '5585999999999';
+    let logoSrc = '';
+
+    const brl = v => Number(v || 0).toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
+    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+    function setNotice(msg) {
+      const box = document.getElementById('noticeBox');
+      const txt = document.getElementById('noticeText');
+      if (!box || !txt) return;
+      if (msg) {
+        txt.textContent = msg;
+        box.classList.add('show');
+      } else {
+        box.classList.remove('show');
+      }
+    }
+
+    function normalizeProduct(item, idx) {
+      const obj = item && typeof item === 'object' ? item : {};
+      const photos = Array.isArray(obj.photos) ? obj.photos.filter(Boolean).slice(0, 4) : [];
+      return {
+        id: String(obj.id || `prod-${idx + 1}`),
+        name: String(obj.name || 'Produto'),
+        cat: String(obj.cat || obj.category || CATS[0]),
+        price: Number(obj.price || 0),
+        desc: String(obj.desc || obj.description || ''),
+        photos,
+        slide: 0
+      };
+    }
+
+    function load() {
+      products = DEFAULTS.map(normalizeProduct);
+      let storageOk = true;
+
+      try {
+        const rawV4 = localStorage.getItem(KEY_P);
+        if (rawV4 !== null) {
+          const parsed = JSON.parse(rawV4);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            products = parsed.map(normalizeProduct);
+            setNotice('');
+          } else {
+            setNotice('O catálogo salvo estava vazio; exibindo itens padrão.');
+          }
+        } else {
+          const rawV3 = localStorage.getItem(LEGACY_P);
+          if (rawV3) {
+            const parsedV3 = JSON.parse(rawV3);
+            if (Array.isArray(parsedV3) && parsedV3.length > 0) {
+              products = parsedV3.map(normalizeProduct);
+              localStorage.setItem(KEY_P, JSON.stringify(products));
+              document.getElementById('statusMsg').textContent = 'Dados v3 migrados';
+            }
+          }
+        }
+
+        const wV4 = localStorage.getItem(KEY_W);
+        const lV4 = localStorage.getItem(KEY_L);
+        if (wV4) waPhone = wV4;
+        if (lV4) logoSrc = lV4;
+
+        if (!wV4 || !lV4) {
+          const rawSettings = localStorage.getItem(LEGACY_S);
+          if (rawSettings) {
+            const st = JSON.parse(rawSettings);
+            if (st && typeof st === 'object') {
+              if (!wV4 && st.whatsapp) {
+                waPhone = String(st.whatsapp).replace(/\D/g, '');
+                localStorage.setItem(KEY_W, waPhone);
+              }
+              if (!lV4 && st.logo) {
+                logoSrc = String(st.logo);
+                localStorage.setItem(KEY_L, logoSrc);
+              }
+            }
+          }
+        }
+      } catch (e) {
+        storageOk = false;
+        document.getElementById('statusMsg').textContent = 'Modo memória (storage bloqueado)';
+        setNotice('O navegador bloqueou o armazenamento local; o catálogo padrão foi carregado.');
+      }
+
+      if (storageOk && !products.length) {
+        products = DEFAULTS.map(normalizeProduct);
+      }
+
+      document.getElementById('waPhone').value = waPhone;
+      document.getElementById('logoUrl').value = logoSrc;
+      applyBranding();
+    }
+
+    function applyBranding() {
+      try {
+        const img = document.getElementById('headerLogo');
+        const badge = document.getElementById('headerBadge');
+        if (logoSrc) {
+          img.src = logoSrc;
+          img.style.display = 'block';
+          badge.style.display = 'none';
+        } else {
+          img.style.display = 'none';
+          badge.style.display = 'inline-flex';
+        }
+      } catch (e) {}
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(KEY_P, JSON.stringify(products));
+        setNotice('');
+      } catch (e) {
+        setNotice('Limite de armazenamento atingido; alterações ficam apenas nesta sessão.');
+      }
+    }
+
+    function renderCats() {
+      try {
+        const el = document.getElementById('cats');
+        el.innerHTML = ['Todos', ...CATS].map(c => `<button type="button" class="cat ${activeCat===c?'active':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+        el.querySelectorAll('.cat').forEach(b => b.onclick = () => { activeCat = b.dataset.c; renderCats(); renderGrid(); });
+        document.getElementById('pCat').innerHTML = CATS.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      } catch (e) {}
+    }
+
+    function renderGrid() {
+      try {
+        const q = document.getElementById('search').value.trim().toLowerCase();
+        const list = products.filter(p => (activeCat==='Todos' || p.cat===activeCat) && (!q || (p.name+p.desc+p.cat).toLowerCase().includes(q)));
+        document.getElementById('count').textContent = `${list.length} produto(s)`;
+        const grid = document.getElementById('grid');
+        if (!list.length) {
+          grid.innerHTML = '<p style="color:#6B7280;padding:24px;">Nenhum produto encontrado.</p>';
+          return;
+        }
+        grid.innerHTML = list.map(p => {
+          const photos = (p.photos && p.photos.length) ? p.photos : [null, null, null, null];
+          const idx = p.slide || 0;
+          const current = photos[idx] || photos[0];
+          const media = current
+            ? `<img src="${esc(current)}" alt="${esc(p.name)}" onerror="this.style.display='none'" />`
+            : `<div class="thumb-label">${esc(p.name)}<br><small style="opacity:.75;font-weight:400;">Foto ${idx+1} / 4</small></div>`;
+          return `
+            <article class="card">
+              <div class="thumb">${media}</div>
+              <div class="photo-bar">
+                ${[0,1,2,3].map(i => `<button type="button" class="photo-dot ${i===idx?'active':''}" data-p="${esc(p.id)}" data-i="${i}"></button>`).join('')}
+              </div>
+              <div class="body">
+                <div class="cat-tag">${esc(p.cat)}</div>
+                <div class="title">${esc(p.name)}</div>
+                <div class="desc">${esc(p.desc || '')}</div>
+                <div class="price">${brl(p.price)}</div>
+                <div class="actions">
+                  <button type="button" class="btn btn-red" data-add="${esc(p.id)}">+ Carrinho</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.photo-dot').forEach(d => d.onclick = () => {
+          const p = products.find(x => String(x.id) === String(d.dataset.p));
+          if (p) { p.slide = Number(d.dataset.i); renderGrid(); }
+        });
+
+        grid.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
+          const p = products.find(x => String(x.id) === String(b.dataset.add));
+          if (!p) return;
+          const item = cart.find(c => String(c.id) === String(p.id));
+          if (item) item.qty += 1; else cart.push({ id:p.id, name:p.name, price:p.price, qty:1 });
+          renderCart();
+        });
+      } catch (e) {
+        document.getElementById('grid').innerHTML = '<p style="color:#991B1B;padding:24px;">Erro ao exibir produtos.</p>';
+      }
+    }
+
+    function renderCart() {
+      try {
+        const qty = cart.reduce((s,i)=>s+i.qty,0);
+        const sum = cart.reduce((s,i)=>s+i.qty*i.price,0);
+        document.getElementById('cartQty').textContent = qty;
+        document.getElementById('cartTotal').textContent = brl(sum);
+        document.getElementById('cartSum').textContent = brl(sum);
+        document.getElementById('cartList').innerHTML = cart.length
+          ? cart.map(i => `<div class="cart-item"><span>${i.qty}x ${esc(i.name)}</span><strong>${brl(i.qty*i.price)}</strong></div>`).join('')
+          : '<p style="color:#6B7280;font-size:13px;">Carrinho vazio.</p>';
+      } catch (e) {}
+    }
+
+    function clearForm() {
+      document.getElementById('prodForm').reset();
+      document.getElementById('editId').value = '';
+      document.getElementById('formTitle').textContent = 'Cadastrar Novo Produto';
+    }
+
+    function restoreDefaults() {
+      try { localStorage.removeItem(KEY_P); } catch (e) {}
+      products = DEFAULTS.map(normalizeProduct);
+      save();
+      renderGrid();
+      renderAdmin();
+    }
+
+    function renderAdmin() {
+      const listEl = document.getElementById('adminList');
+      listEl.innerHTML = products.map(p => `
+        <div class="cart-item">
+          <div><strong>${esc(p.name)}</strong><br><small style="color:#6B7280;">${esc(p.cat)} • ${brl(p.price)}</small></div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-light" data-edit="${esc(p.id)}">Editar</button>
+            <button type="button" class="btn btn-red" data-del="${esc(p.id)}">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('[data-edit]').forEach(btn => {
+        btn.onclick = () => {
+          try {
+            const p = products.find(x => String(x.id) === String(btn.dataset.edit));
+            if (!p) return;
+            document.getElementById('editId').value = p.id;
+            document.getElementById('pName').value = p.name || '';
+            const catSelect = document.getElementById('pCat');
+            if (p.cat && ![...catSelect.options].some(o => o.value === p.cat)) {
+              catSelect.add(new Option(p.cat, p.cat));
+            }
+            catSelect.value = p.cat || CATS[0];
+            document.getElementById('pPrice').value = p.price ?? '';
+            document.getElementById('pDesc').value = p.desc || '';
+            document.getElementById('pPhoto1').value = (p.photos && p.photos[0]) || '';
+            document.getElementById('pPhoto2').value = (p.photos && p.photos[1]) || '';
+            document.getElementById('pPhoto3').value = (p.photos && p.photos[2]) || '';
+            document.getElementById('pPhoto4').value = (p.photos && p.photos[3]) || '';
+            document.getElementById('formTitle').textContent = `Editando: ${p.name}`;
+            document.querySelector('#adminModal .box')?.scrollTo({ top: 0, behavior: 'smooth' });
+            document.getElementById('pName').focus();
+          } catch (err) {
+            alert('Não foi possível carregar o produto para edição: ' + err.message);
+          }
+        };
+      });
+
+      listEl.querySelectorAll('[data-del]').forEach(btn => {
+        btn.onclick = () => {
+          products = products.filter(x => String(x.id) !== String(btn.dataset.del));
+          save();
+          renderGrid();
+          renderAdmin();
+        };
+      });
+    }
+
+    document.getElementById('search').oninput = renderGrid;
+    document.getElementById('noticeRestore').onclick = restoreDefaults;
+    document.getElementById('openCart').onclick = () => { renderCart(); document.getElementById('cartModal').classList.add('open'); };
+    document.getElementById('openAdmin').onclick = () => { renderAdmin(); document.getElementById('adminModal').classList.add('open'); };
+    document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => document.getElementById(b.dataset.close).classList.remove('open'));
+    document.getElementById('clearForm').onclick = clearForm;
+    document.getElementById('resetCat').onclick = restoreDefaults;
+
+    document.getElementById('saveWa').onclick = () => {
+      waPhone = document.getElementById('waPhone').value.replace(/\D/g, '');
+      logoSrc = document.getElementById('logoUrl').value.trim();
+      try {
+        localStorage.setItem(KEY_W, waPhone);
+        localStorage.setItem(KEY_L, logoSrc);
+      } catch (e) {}
+      applyBranding();
+      alert('Configurações salvas!');
+    };
+
+    document.getElementById('prodForm').onsubmit = e => {
+      e.preventDefault();
+      const editVal = document.getElementById('editId').value.trim();
+      const photos = [
+        document.getElementById('pPhoto1').value.trim(),
+        document.getElementById('pPhoto2').value.trim(),
+        document.getElementById('pPhoto3').value.trim(),
+        document.getElementById('pPhoto4').value.trim()
+      ].filter(Boolean);
+
+      const rec = {
+        id: editVal || String(Date.now()),
+        name: document.getElementById('pName').value.trim(),
+        cat: document.getElementById('pCat').value,
+        price: parseFloat(document.getElementById('pPrice').value) || 0,
+        desc: document.getElementById('pDesc').value.trim(),
+        photos,
+        slide: 0
+      };
+
+      const idx = products.findIndex(x => String(x.id) === String(rec.id));
+      if (idx >= 0) products[idx] = rec;
+      else products.unshift(rec);
+
+      save();
+      renderGrid();
+      renderAdmin();
+      clearForm();
+    };
+
+    document.getElementById('sendWa').onclick = () => {
+      if (!cart.length) return alert('Carrinho vazio.');
+      const cli = document.getElementById('clientName').value.trim() || 'Cliente';
+      const lines = [
+        '*PEDIDO ATACADO — DCN INFORMÁTICA*',
+        `Cliente: ${cli}`,
+        `Itens: ${cart.length}`,
+        ...cart.map((i,idx)=>`${idx+1}. ${i.qty}x ${i.name} = ${brl(i.qty*i.price)}`),
+        `Total: ${brl(cart.reduce((s,i)=>s+i.qty*i.price,0))}`
+      ];
+      window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
+    };
+
+    document.getElementById('printPdf').onclick = () => {
+      const w = window.open('', '_blank');
+      if (!w) return alert('Permita pop-ups.');
+      w.document.write(
+        `<h2>DCN Informática — Pedido</h2><p>Itens: ${cart.length}</p>` +
+        cart.map(i=>`<p>${i.qty}x ${i.name} — ${brl(i.qty*i.price)}</p>`).join('') +
+        `<h3>Total: ${brl(cart.reduce((s,i)=>s+i.qty*i.price,0))}</h3><script>window.print()<\/script>`
+      );
+      w.document.close();
+    };
+
+    load();
+    renderCats();
+    renderGrid();
+    renderCart();
+  </script>
+</body>
+</html>
+
