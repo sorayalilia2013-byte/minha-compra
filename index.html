@@ -62,28 +62,18 @@
     .hint { font-size:11.5px; color:var(--gray); margin-top:6px; line-height:1.35; }
     @media (max-width:600px) { .form-grid, .photo-slots { grid-template-columns:1fr; } }
 
-    /* Layout executivo do PDF/Impressão */
     #printSheet { display:none; }
     @media print {
       body > *:not(#printSheet) { display:none !important; }
-      #printSheet {
-        display:block !important;
-        background:#fff;
-        color:#111;
-        width:210mm;
-        min-height:297mm;
-        margin:0 auto;
-        padding:0;
-        font-family:Arial,Helvetica,sans-serif;
-      }
-      @page { size:A4 portrait; margin:8mm; }
+      #printSheet { display:block !important; background:#fff; color:#111; width:210mm; min-height:297mm; margin:0 auto; font-family:Arial,Helvetica,sans-serif; }
+      @page { size:A4 portrait; margin:6mm; }
     }
     .sheet-top { background:#0B0D10; color:#fff; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
     .sheet-brand { display:flex; align-items:center; gap:12px; }
     .sheet-logo { height:46px; max-width:150px; object-fit:contain; background:#fff; padding:4px; border-radius:6px; }
     .sheet-badge { background:var(--red); color:#fff; font-weight:900; padding:10px 14px; border-radius:8px; font-size:18px; }
     .sheet-tag-box { text-align:right; }
-    .sheet-tag-title { font-size:11px; letter-spacing:1px; color:#D1D5DB; font-weight:700; }
+    .sheet-tag-title { font-size:10.5px; letter-spacing:1px; color:#D1D5DB; font-weight:700; }
     .sheet-tag-pill { margin-top:4px; display:inline-block; border:1px solid #C8102E; color:#fff; background:#1A1D23; padding:4px 10px; border-radius:6px; font-size:11px; font-weight:800; }
     .sheet-meta-bar { background:#9F1227; color:#fff; padding:7px 18px; font-size:11px; font-weight:700; display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
     .sheet-body { padding:14px 18px; }
@@ -93,13 +83,13 @@
     .sheet-table th { background:#9F1227; color:#fff; padding:7px 8px; text-align:left; font-size:11.5px; }
     .sheet-table th.num, .sheet-table td.num { text-align:right; }
     .sheet-table th.ctr, .sheet-table td.ctr { text-align:center; }
-    .sheet-table td { padding:7px 8px; border-bottom:1px solid #E5E7EB; vertical-align:middle; }
-    .sheet-thumb { width:34px; height:34px; object-fit:cover; border-radius:4px; border:1px solid #E5E7EB; }
+    .sheet-table td { padding:8px; border-bottom:1px solid #E5E7EB; vertical-align:middle; }
+    .sheet-thumb { width:52px; height:52px; object-fit:cover; border-radius:6px; border:1px solid #D1D5DB; }
     .sheet-subtotal-row td { background:#F3F4F6; font-weight:800; border-top:1.5px solid #9CA3AF; }
     .sheet-summary { display:flex; justify-content:flex-end; margin-top:8px; }
-    .sheet-summary-box { width:320px; font-size:12.5px; }
-    .sheet-summary-line { display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #E5E7EB; }
-    .sheet-total-banner { margin-top:10px; background:linear-gradient(90deg,#111 0%,#111 58%,#B91C1C 58%,#C8102E 100%); color:#fff; padding:10px 14px; border-radius:6px; display:flex; justify-content:space-between; align-items:center; font-weight:900; font-size:13px; }
+    .sheet-summary-box { width:330px; font-size:12.5px; }
+    .sheet-summary-line { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid #E5E7EB; }
+    .sheet-total-banner { margin-top:10px; background:linear-gradient(90deg,#111 0%,#111 58%,#B91C1C 58%,#C8102E 100%); color:#fff; padding:11px 14px; border-radius:6px; display:flex; justify-content:space-between; align-items:center; font-weight:900; font-size:13px; }
     .sheet-footer-grid { display:grid; grid-template-columns:1fr 1fr auto; gap:14px; margin-top:16px; padding-top:12px; border-top:2px solid #9F1227; font-size:11.5px; align-items:end; }
     .sheet-footer-grid h4 { color:#9F1227; font-size:11.5px; margin-bottom:5px; text-transform:uppercase; }
     .sheet-footer-grid ul { padding-left:16px; line-height:1.45; color:#374151; }
@@ -182,7 +172,7 @@
       <input type="text" id="clientName" placeholder="Seu nome / Loja *" style="margin-bottom:8px;" />
       <input type="email" id="clientEmail" placeholder="Seu e-mail para receber o PDF *" style="margin-bottom:10px;" />
       <button type="button" class="btn btn-red" id="pdfAndWa" style="width:100%;">Gerar PDF e Enviar no WhatsApp</button>
-      <div class="hint">Gera o arquivo <strong>.pdf</strong> real do pedido (compartilha direto no iPhone/Android se suportado ou baixa em Arquivos/Downloads) e abre o WhatsApp com a legenda. Como o WhatsApp Web/App não permite anexar PDF automaticamente por link, anexe o arquivo baixado na conversa.</div>
+      <div class="hint">Gera o <strong>.pdf</strong> visual com foto do produto, descrição, preço, número de itens e valor final. No WhatsApp, anexe o PDF gerado na conversa.</div>
     </div>
   </div>
 
@@ -233,7 +223,6 @@
     </div>
   </div>
 
-  <!-- Folha executiva para impressão / PDF -->
   <section id="printSheet" aria-hidden="true"></section>
 
   <script>
@@ -267,7 +256,6 @@
 
     const brl = v => Number(v || 0).toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
     const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-    const pdfSafe = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[()\\]/g, ' ').replace(/[^\x20-\x7E]/g, ' ');
 
     function formatPhoneDisplay(raw) {
       const d = String(raw || '').replace(/\D/g, '');
@@ -276,68 +264,334 @@
       return raw || '';
     }
 
-    function renderPrintSheet(ord) {
-      const groups = {};
-      ord.items.forEach(it => {
-        const cat = it.cat || 'COMPONENTES';
-        if (!groups[cat]) groups[cat] = [];
-        groups[cat].push(it);
+    function loadImageSafe(src) {
+      return new Promise(resolve => {
+        if (!src) return resolve(null);
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+    }
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const words = String(text || '').split(/\s+/).filter(Boolean);
+      const out = [];
+      let line = '';
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width <= maxWidth) line = test;
+        else {
+          if (line) out.push(line);
+          line = word;
+        }
+      }
+      if (line) out.push(line);
+      return out;
+    }
+
+    async function buildVisualOrderPdfBlob(ord) {
+      const scale = 2;
+      const W = 794;
+      const rowH = 74;
+      const headerH = 198;
+      const footerH = 165;
+      const rowsCount = ord.items.length;
+      const H = Math.max(1123, headerH + rowsCount * rowH + footerH + 40);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W * scale;
+      canvas.height = H * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+
+      // Fundo branco
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, W, H);
+
+      // Cabeçalho escuro
+      ctx.fillStyle = '#0B0D10';
+      ctx.fillRect(0, 0, W, 86);
+
+      const logoImg = await loadImageSafe(storeCfg.logo);
+      if (logoImg) {
+        ctx.fillStyle = '#FFFFFF';
+        drawRoundedRect(ctx, 24, 16, 86, 54, 8);
+        ctx.fill();
+        const ratio = Math.min(78 / (logoImg.width || 1), 46 / (logoImg.height || 1));
+        const lw = (logoImg.width || 1) * ratio;
+        const lh = (logoImg.height || 1) * ratio;
+        ctx.drawImage(logoImg, 24 + (86 - lw) / 2, 16 + (54 - lh) / 2, lw, lh);
+      } else {
+        ctx.fillStyle = '#C8102E';
+        drawRoundedRect(ctx, 24, 18, 78, 50, 8);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '900 22px Arial';
+        ctx.fillText('DCN', 41, 51);
+      }
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 22px Arial';
+      ctx.fillText('DCN INFORMÁTICA', 124, 43);
+      ctx.fillStyle = '#FCA5A5';
+      ctx.font = '700 11px Arial';
+      ctx.fillText('SOLUÇÕES EM TECNOLOGIA & HARDWARE', 124, 64);
+
+      ctx.fillStyle = '#E5E7EB';
+      ctx.font = '700 11px Arial';
+      ctx.textAlign = 'right';
+      ctx.fillText(`PEDIDO #2026-${ord.number}`, W - 24, 38);
+      ctx.fillStyle = '#C8102E';
+      drawRoundedRect(ctx, W - 184, 48, 160, 24, 6);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 11px Arial';
+      ctx.fillText('CATÁLOGO ATACADO', W - 104, 64);
+      ctx.textAlign = 'left';
+
+      // Faixa vermelha da empresa
+      ctx.fillStyle = '#9F1227';
+      ctx.fillRect(0, 86, W, 30);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 11px Arial';
+      const metaLine = [
+        storeCfg.cnpj ? `CNPJ: ${storeCfg.cnpj}` : '',
+        storeCfg.whatsapp ? formatPhoneDisplay(storeCfg.whatsapp) : '',
+        storeCfg.email || '',
+        storeCfg.address || ''
+      ].filter(Boolean).join('  |  ');
+      ctx.fillText(metaLine.slice(0, 118), 24, 105);
+
+      // Bloco cliente e resumo
+      ctx.fillStyle = '#6B0F1A';
+      drawRoundedRect(ctx, 24, 128, W - 48, 28, 4);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 12px Arial';
+      ctx.fillText(`RESUMO DO PEDIDO #2026-${ord.number}`, 36, 146);
+
+      ctx.fillStyle = '#111827';
+      ctx.font = '12px Arial';
+      ctx.fillText(`Cliente: ${ord.customerName}   |   E-mail: ${ord.customerEmail}`, 24, 176);
+      ctx.textAlign = 'right';
+      ctx.fillText(`Data: ${ord.date}   |   Itens: ${ord.totalItems}`, W - 24, 176);
+      ctx.textAlign = 'left';
+
+      // Cabeçalho da tabela
+      const tableY = 192;
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(24, tableY, W - 48, 30);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 11.5px Arial';
+      ctx.fillText('FOTO', 34, tableY + 19);
+      ctx.fillText('PRODUTO & DESCRIÇÃO', 102, tableY + 19);
+      ctx.textAlign = 'center';
+      ctx.fillText('QTD', 530, tableY + 19);
+      ctx.textAlign = 'right';
+      ctx.fillText('UNITÁRIO', 645, tableY + 19);
+      ctx.fillText('SUBTOTAL', W - 32, tableY + 19);
+      ctx.textAlign = 'left';
+
+      // Linhas com foto do produto ao lado
+      const thumbs = await Promise.all(ord.items.map(it => {
+        const prod = products.find(p => String(p.id) === String(it.id));
+        const src = (prod && prod.photos && prod.photos[0]) || '';
+        return loadImageSafe(src);
+      }));
+
+      let curY = tableY + 30;
+      ord.items.forEach((it, idx) => {
+        const prod = products.find(p => String(p.id) === String(it.id));
+        const desc = (prod && prod.desc) || it.cat || '';
+        if (idx % 2 === 1) {
+          ctx.fillStyle = '#F9FAFB';
+          ctx.fillRect(24, curY, W - 48, rowH);
+        }
+
+        // Foto do produto
+        const img = thumbs[idx];
+        ctx.fillStyle = '#E5E7EB';
+        drawRoundedRect(ctx, 32, curY + 9, 56, 56, 6);
+        ctx.fill();
+        if (img) {
+          ctx.save();
+          drawRoundedRect(ctx, 33, curY + 10, 54, 54, 5);
+          ctx.clip();
+          const r = Math.max(54 / (img.width || 1), 54 / (img.height || 1));
+          ctx.drawImage(img, 33 + (54 - img.width * r) / 2, curY + 10 + (54 - img.height * r) / 2, img.width * r, img.height * r);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = '#18181B';
+          ctx.font = '800 10px Arial';
+          ctx.fillText('DCN', 47, curY + 41);
+        }
+
+        // Nome + descrição
+        ctx.fillStyle = '#111827';
+        ctx.font = '800 12.5px Arial';
+        ctx.fillText(`${idx + 1}. ${it.name}`, 102, curY + 26);
+
+        ctx.fillStyle = '#4B5563';
+        ctx.font = '11px Arial';
+        const wrappedDesc = wrapCanvasText(ctx, desc, 385).slice(0, 2);
+        wrappedDesc.forEach((ln, li) => ctx.fillText(ln, 102, curY + 43 + li * 14));
+
+        // Qtd, Unitário, Subtotal
+        ctx.fillStyle = '#111827';
+        ctx.font = '800 12.5px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText(String(it.qty), 530, curY + 41);
+
+        ctx.textAlign = 'right';
+        ctx.font = '700 12px Arial';
+        ctx.fillText(brl(it.price), 645, curY + 41);
+
+        ctx.font = '900 13px Arial';
+        ctx.fillStyle = '#9F1227';
+        ctx.fillText(brl(it.qty * it.price), W - 32, curY + 41);
+        ctx.textAlign = 'left';
+
+        ctx.strokeStyle = '#E5E7EB';
+        ctx.beginPath();
+        ctx.moveTo(24, curY + rowH);
+        ctx.lineTo(W - 24, curY + rowH);
+        ctx.stroke();
+
+        curY += rowH;
       });
 
-      let runningIndex = 0;
-      const groupHtml = Object.entries(groups).map(([cat, items]) => {
-        const sub = items.reduce((s, i) => s + i.qty * i.price, 0);
-        const rows = items.map(it => {
-          runningIndex += 1;
-          const prod = products.find(p => String(p.id) === String(it.id));
-          const thumb = (prod && prod.photos && prod.photos[0]) || '';
-          return `
-            <tr>
-              <td class="ctr" style="width:32px;font-weight:700;">${runningIndex}.</td>
-              <td style="width:44px;">${thumb ? `<img class="sheet-thumb" src="${esc(thumb)}" alt="" />` : '<div style="width:34px;height:34px;background:#111;color:#fff;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;">DCN</div>'}</td>
-              <td><strong>${esc(it.name)}</strong>${prod && prod.desc ? `<br><span style="color:#6B7280;font-size:10.5px;">${esc(prod.desc)}</span>` : ''}</td>
-              <td class="ctr" style="width:52px;">${it.qty}</td>
-              <td class="num" style="width:96px;">${brl(it.price)}</td>
-              <td class="num" style="width:104px;"><strong>${brl(it.qty * it.price)}</strong></td>
-            </tr>
-          `;
-        }).join('');
+      // Totais
+      curY += 16;
+      ctx.fillStyle = '#F3F4F6';
+      drawRoundedRect(ctx, W - 344, curY, 320, 68, 8);
+      ctx.fill();
+      ctx.fillStyle = '#374151';
+      ctx.font = '700 12.5px Arial';
+      ctx.fillText('Número de itens:', W - 328, curY + 26);
+      ctx.textAlign = 'right';
+      ctx.fillText(`${ord.totalItems} un.`, W - 40, curY + 26);
 
+      ctx.fillStyle = '#111827';
+      ctx.font = '900 14px Arial';
+      ctx.textAlign = 'left';
+      ctx.fillText('VALOR FINAL:', W - 328, curY + 53);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#C8102E';
+      ctx.fillText(brl(ord.totalValue), W - 40, curY + 53);
+      ctx.textAlign = 'left';
+
+      // Faixa parcelamento
+      curY += 80;
+      ctx.fillStyle = '#111827';
+      drawRoundedRect(ctx, 24, curY, W - 48, 42, 8);
+      ctx.fill();
+      ctx.fillStyle = '#C8102E';
+      drawRoundedRect(ctx, W - 260, curY, 236, 42, 8);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 13px Arial';
+      ctx.fillText(`NO CARTÃO DE CRÉDITO: 10x de ${brl(ord.totalValue / 10)}`, 40, curY + 26);
+      ctx.textAlign = 'right';
+      ctx.fillText(`TOTAL: ${brl(ord.totalValue)}`, W - 40, curY + 26);
+      ctx.textAlign = 'left';
+
+      // Rodapé
+      curY += 56;
+      ctx.fillStyle = '#4B5563';
+      ctx.font = '11px Arial';
+      ctx.fillText('Formas de pagamento: PIX à vista • Dinheiro • Cartão em até 10x (consulte taxas).', 24, curY);
+      ctx.fillText('Garantia de hardware conforme termos da DCN Informática. Pedido sujeito a estoque.', 24, curY + 17);
+
+      ctx.fillStyle = '#0B0D10';
+      ctx.fillRect(0, H - 34, W, 34);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 11px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText('DCN INFORMÁTICA • ATENDIMENTO & VENDAS ESPECIALIZADAS • TECNOLOGIA DE ALTA PERFORMANCE', W / 2, H - 13);
+      ctx.textAlign = 'left';
+
+      // Embute o PNG do canvas em um PDF A4 válido
+      const pngDataUrl = canvas.toDataURL('image/jpeg', 0.9);
+      const base64 = pngDataUrl.split(',')[1];
+      const binary = atob(base64);
+      const imgBytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) imgBytes[i] = binary.charCodeAt(i);
+
+      const pageW = 595.28;
+      const pageH = 841.89;
+      const contentStream = `q ${pageW.toFixed(2)} 0 0 ${pageH.toFixed(2)} 0 0 cm /Im0 Do Q`;
+
+      const enc = new TextEncoder();
+      const parts = [];
+      const offsets = [0];
+      let pos = 0;
+
+      function pushStr(s) {
+        const b = enc.encode(s);
+        parts.push(b);
+        pos += b.length;
+      }
+      function pushBytes(b) {
+        parts.push(b);
+        pos += b.length;
+      }
+
+      pushStr('%PDF-1.4\n');
+      offsets.push(pos);
+      pushStr('1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n');
+      offsets.push(pos);
+      pushStr('2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n');
+      offsets.push(pos);
+      pushStr(`3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >> endobj\n`);
+      offsets.push(pos);
+      pushStr(`4 0 obj << /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`);
+      pushBytes(imgBytes);
+      pushStr('\nendstream\nendobj\n');
+      offsets.push(pos);
+      pushStr(`5 0 obj << /Length ${contentStream.length} >>\nstream\n${contentStream}\nendstream\nendobj\n`);
+
+      const xrefPos = pos;
+      pushStr('xref\n0 6\n0000000000 65535 f \n');
+      for (let i = 1; i <= 5; i++) pushStr(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
+      pushStr(`trailer << /Size 6 /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+
+      return new Blob(parts, { type: 'application/pdf' });
+    }
+
+    function renderPrintSheet(ord) {
+      const rowsHtml = ord.items.map((it, idx) => {
+        const prod = products.find(p => String(p.id) === String(it.id));
+        const thumb = (prod && prod.photos && prod.photos[0]) || '';
         return `
-          <table class="sheet-table">
-            <thead>
-              <tr>
-                <th colspan="3">${esc(cat.toUpperCase())}</th>
-                <th class="ctr">Qtd</th>
-                <th class="num">Preço Unit.</th>
-                <th class="num">Subtotal</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${rows}
-              <tr class="sheet-subtotal-row">
-                <td colspan="5" class="num">Subtotal ${esc(cat)}:</td>
-                <td class="num">${brl(sub)}</td>
-              </tr>
-            </tbody>
-          </table>
+          <tr>
+            <td style="width:62px;">${thumb ? `<img class="sheet-thumb" src="${esc(thumb)}" alt="" />` : '<div style="width:52px;height:52px;background:#111;color:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;">DCN</div>'}</td>
+            <td><strong>${idx + 1}. ${esc(it.name)}</strong>${prod && prod.desc ? `<br><span style="color:#6B7280;font-size:11px;">${esc(prod.desc)}</span>` : ''}</td>
+            <td class="ctr" style="width:56px;">${it.qty}</td>
+            <td class="num" style="width:100px;">${brl(it.price)}</td>
+            <td class="num" style="width:110px;"><strong>${brl(it.qty * it.price)}</strong></td>
+          </tr>
         `;
       }).join('');
 
-      const parcelValue = brl(ord.totalValue / 10);
-      const sheet = document.getElementById('printSheet');
-      sheet.innerHTML = `
+      document.getElementById('printSheet').innerHTML = `
         <div class="sheet-top">
           <div class="sheet-brand">
             ${storeCfg.logo ? `<img class="sheet-logo" src="${esc(storeCfg.logo)}" alt="Logo" />` : `<div class="sheet-badge">DCN</div>`}
             <div>
-              <div style="font-size:20px;font-weight:900;letter-spacing:.5px;">DCN INFORMÁTICA</div>
-              <div style="font-size:10.5px;color:#FCA5A5;font-weight:700;letter-spacing:1.2px;">SOLUÇÕES EM TECNOLOGIA &amp; HARDWARE</div>
+              <div style="font-size:20px;font-weight:900;">DCN INFORMÁTICA</div>
+              <div style="font-size:10.5px;color:#FCA5A5;font-weight:700;">SOLUÇÕES EM TECNOLOGIA &amp; HARDWARE</div>
             </div>
           </div>
           <div class="sheet-tag-box">
-            <div class="sheet-tag-title">SOLUÇÕES EM TECNOLOGIA &amp; HARDWARE</div>
-            <div class="sheet-tag-pill">ORÇAMENTO / PEDIDO • Nº #2026-${esc(ord.number)}</div>
+            <div class="sheet-tag-title">CATÁLOGO ATACADO</div>
+            <div class="sheet-tag-pill">PEDIDO • Nº #2026-${esc(ord.number)}</div>
           </div>
         </div>
         <div class="sheet-meta-bar">
@@ -347,99 +601,37 @@
           ${storeCfg.address ? `<span>| ${esc(storeCfg.address)}</span>` : ''}
         </div>
         <div class="sheet-body">
-          <div class="sheet-section-bar">COTAÇÃO / PEDIDO COMERCIAL Nº #2026-${esc(ord.number)}</div>
+          <div class="sheet-section-bar">PEDIDO COMERCIAL Nº #2026-${esc(ord.number)}</div>
           <div class="sheet-info-grid">
-            <div>• <strong>Data de Emissão:</strong> ${esc(ord.date)}</div>
-            <div>• <strong>Validade da Proposta:</strong> 7 dias</div>
             <div>• <strong>Cliente:</strong> ${esc(ord.customerName)}</div>
-            <div>• <strong>E-mail:</strong> ${esc(ord.customerEmail)} • <strong>Itens:</strong> ${ord.totalItems}</div>
+            <div>• <strong>Data:</strong> ${esc(ord.date)}</div>
+            <div>• <strong>E-mail:</strong> ${esc(ord.customerEmail)}</div>
+            <div>• <strong>Total de Itens:</strong> ${ord.totalItems} un.</div>
           </div>
-          ${groupHtml}
+          <table class="sheet-table">
+            <thead>
+              <tr><th>Foto</th><th>Produto &amp; Descrição</th><th class="ctr">Qtd</th><th class="num">Unitário</th><th class="num">Subtotal</th></tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
           <div class="sheet-summary">
             <div class="sheet-summary-box">
-              <div class="sheet-summary-line"><span>Total de Itens:</span><strong>${ord.totalItems} un.</strong></div>
-              <div class="sheet-summary-line"><span>VALOR TOTAL DO PEDIDO:</span><strong>${brl(ord.totalValue)}</strong></div>
+              <div class="sheet-summary-line"><span>Número de itens:</span><strong>${ord.totalItems} un.</strong></div>
+              <div class="sheet-summary-line"><span>VALOR FINAL:</span><strong>${brl(ord.totalValue)}</strong></div>
             </div>
           </div>
           <div class="sheet-total-banner">
-            <span>NO CARTÃO DE CRÉDITO: 10x de ${parcelValue}</span>
+            <span>NO CARTÃO DE CRÉDITO: 10x de ${brl(ord.totalValue / 10)}</span>
             <span>TOTAL: ${brl(ord.totalValue)}</span>
-          </div>
-          <div class="sheet-footer-grid">
-            <div>
-              <h4>Formas de Pagamento:</h4>
-              <ul>
-                <li>PIX à vista (condição atacado)</li>
-                <li>Dinheiro / Espécie</li>
-                <li>Cartão de crédito em até 10x (consulte taxas)</li>
-              </ul>
-            </div>
-            <div>
-              <h4>Observações Importantes:</h4>
-              <ul>
-                <li>Pedido sujeito à disponibilidade de estoque.</li>
-                <li>Garantia de hardware conforme termos da loja.</li>
-                <li>Confira os itens e quantidades no PDF.</li>
-              </ul>
-            </div>
-            <div class="sheet-seal">
-              <span>PEDIDO</span>
-              <span style="font-size:15px;">DCN</span>
-              <span style="font-size:8.5px;">#${esc(ord.number)}</span>
-            </div>
           </div>
         </div>
         <div class="sheet-bottom-bar">DCN INFORMÁTICA • ATENDIMENTO &amp; VENDAS ESPECIALIZADAS • TECNOLOGIA DE ALTA PERFORMANCE</div>
       `;
     }
 
-    function buildOrderPdfBlob(ord) {
-      const lines = [
-        'DCN INFORMATICA - PEDIDO COMERCIAL #2026-' + ord.number,
-        storeCfg.cnpj ? 'CNPJ: ' + pdfSafe(storeCfg.cnpj) : '',
-        storeCfg.address ? 'Endereco: ' + pdfSafe(storeCfg.address) : '',
-        'Data: ' + pdfSafe(ord.date) + ' | Validade: 7 dias',
-        'Cliente: ' + pdfSafe(ord.customerName) + ' | E-mail: ' + pdfSafe(ord.customerEmail),
-        'Total de itens: ' + ord.totalItems,
-        '============================================================'
-      ].filter(Boolean);
-
-      ord.items.forEach((it, i) => {
-        lines.push(`${i + 1}. [${pdfSafe(it.cat || 'Item')}] ${it.qty}x ${pdfSafe(it.name)} | Un: ${pdfSafe(brl(it.price))} | Sub: ${pdfSafe(brl(it.qty * it.price))}`);
-      });
-      lines.push('============================================================');
-      lines.push('TOTAL DE ITENS: ' + ord.totalItems + '   |   VALOR TOTAL: ' + pdfSafe(brl(ord.totalValue)));
-      lines.push('Parcelamento sugerido: 10x de ' + pdfSafe(brl(ord.totalValue / 10)));
-
-      const contentLines = ['BT', '/F1 10.5 Tf', '36 795 Td', '14.5 TL'];
-      lines.slice(0, 46).forEach((ln, idx) => {
-        if (idx > 0) contentLines.push('T*');
-        contentLines.push(`(${pdfSafe(ln).slice(0, 96)}) Tj`);
-      });
-      contentLines.push('ET');
-      const stream = contentLines.join('\n');
-
-      const objects = [
-        '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj',
-        '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj',
-        '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >> endobj',
-        '4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj',
-        `5 0 obj << /Length ${stream.length} >>\nstream\n${stream}\nendstream\nendobj`
-      ];
-
-      let pdf = '%PDF-1.4\n';
-      const offsets = [0];
-      objects.forEach(obj => { offsets.push(pdf.length); pdf += obj + '\n'; });
-      const xrefStart = pdf.length;
-      pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
-      for (let i = 1; i <= objects.length; i++) pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
-      pdf += `trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
-      return new Blob([pdf], { type: 'application/pdf' });
-    }
-
     async function deliverOrderPdfAndWhatsApp(ord) {
       const fileName = `Pedido-DCN-${ord.number}.pdf`;
-      const pdfBlob = buildOrderPdfBlob(ord);
+      const pdfBlob = await buildVisualOrderPdfBlob(ord);
       const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
       renderPrintSheet(ord);
 
@@ -476,7 +668,6 @@
       setTimeout(() => URL.revokeObjectURL(url), 60000);
 
       window.open(waUrl, '_blank', 'noopener,noreferrer');
-      setTimeout(() => window.print(), 250);
     }
 
     function setNotice(msg) {
@@ -668,10 +859,11 @@
       const filtered = activeCustomerEmail ? orders.filter(o => (o.customerEmail || '').toLowerCase() === activeCustomerEmail.toLowerCase()) : orders;
       if (!filtered.length) { wrap.innerHTML = '<p style="color:#6B7280;font-size:13px;">Nenhum pedido registrado ainda para este cadastro.</p>'; return; }
       wrap.innerHTML = filtered.map(o => `<div class="order-card"><div class="row" style="margin-bottom:6px;"><strong>Pedido #${esc(o.number)}</strong><span style="font-size:12px;color:#6B7280;">${esc(o.date)}</span></div><div style="font-size:12.5px;color:#374151;margin-bottom:6px;">Cliente: ${esc(o.customerName)} • ${esc(o.customerEmail)} • <strong>${o.totalItems} item(ns)</strong> • <strong>${brl(o.totalValue)}</strong></div><div style="font-size:12px;color:#6B7280;margin-bottom:8px;">${o.items.map(it => `${it.qty}x ${esc(it.name)}`).join(' | ')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn btn-dark btn-sm" data-pdf-order="${esc(o.number)}">Baixar PDF</button><button type="button" class="btn btn-red btn-sm" data-wa-order="${esc(o.number)}">PDF + WhatsApp</button></div></div>`).join('');
-      wrap.querySelectorAll('[data-pdf-order]').forEach(btn => btn.onclick = () => {
+      wrap.querySelectorAll('[data-pdf-order]').forEach(btn => btn.onclick = async () => {
         const ord = orders.find(x => x.number === btn.dataset.pdfOrder);
         if (!ord) return;
-        const url = URL.createObjectURL(buildOrderPdfBlob(ord));
+        const blob = await buildVisualOrderPdfBlob(ord);
+        const url = URL.createObjectURL(blob);
         const a = document.createElement('a'); a.href = url; a.download = `Pedido-DCN-${ord.number}.pdf`; a.click();
         setTimeout(() => URL.revokeObjectURL(url), 60000);
       });
@@ -759,4 +951,4 @@
     load(); renderCats(); renderGrid(); renderCart();
   </script>
 </body>
-</html> 
+</html>
