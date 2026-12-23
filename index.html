@@ -25,7 +25,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: #F8F9FA;
       color: var(--black);
-      padding-bottom: 90px;
+      padding-bottom: 96px;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -172,10 +172,12 @@
       margin-bottom: 12px;
       font-size: 13px;
       color: var(--gray-500);
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .product-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
       gap: 16px;
     }
     .card {
@@ -189,30 +191,106 @@
       transition: transform 0.15s, box-shadow 0.15s;
     }
     .card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
-    .card-img-wrap {
+
+    /* Swipeable Card Carousel (Touch + Mouse Drag) */
+    .card-carousel {
       position: relative;
-      background: #F3F4F6;
+      background: #111827;
       aspect-ratio: 4/3;
-      cursor: pointer;
       overflow: hidden;
+      touch-action: pan-y;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
     }
-    .card-img-wrap img {
+    .card-carousel.dragging { cursor: grabbing; }
+    .carousel-track {
+      display: flex;
+      height: 100%;
+      width: 100%;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .card-carousel.dragging .carousel-track { transition: none; }
+    .carousel-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .carousel-slide img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
+      pointer-events: none;
+    }
+    .carousel-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(17, 17, 17, 0.62);
+      color: #fff;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.15s;
+      z-index: 3;
+    }
+    .card-carousel:hover .carousel-arrow { opacity: 1; }
+    @media (hover: none) { .carousel-arrow { display: none; } }
+    .carousel-arrow.prev { left: 8px; }
+    .carousel-arrow.next { right: 8px; }
+    .carousel-dots {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 5px;
+      background: rgba(17,17,17,0.55);
+      padding: 4px 8px;
+      border-radius: 999px;
+      z-index: 3;
+    }
+    .carousel-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.45);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+    .carousel-dot.active {
+      width: 14px;
+      border-radius: 999px;
+      background: var(--red);
     }
     .photo-count {
       position: absolute;
-      bottom: 8px;
+      top: 8px;
       right: 8px;
       background: rgba(17,17,17,0.78);
       color: #fff;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 999px;
+      z-index: 3;
+      pointer-events: none;
     }
+
     .card-body {
       padding: 12px;
       display: flex;
@@ -313,7 +391,7 @@
       display: flex;
       flex-direction: column;
     }
-    .modal-sm { max-width: 440px; }
+    .modal-sm { max-width: 460px; }
     .modal-header {
       padding: 14px 18px;
       border-bottom: 1px solid var(--gray-200);
@@ -323,7 +401,7 @@
       position: sticky;
       top: 0;
       background: var(--white);
-      z-index: 2;
+      z-index: 5;
     }
     .modal-header h2 { font-size: 17px; font-weight: 800; }
     .close-btn {
@@ -338,7 +416,7 @@
     }
     .modal-body { padding: 18px; }
 
-    /* Gallery Modal */
+    /* Gallery Modal with Swipe */
     .detail-layout {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -347,14 +425,18 @@
     @media (max-width: 700px) {
       .detail-layout { grid-template-columns: 1fr; }
     }
-    .main-photo {
-      width: 100%;
-      aspect-ratio: 4/3;
-      object-fit: cover;
+    .detail-carousel {
+      position: relative;
       border-radius: 10px;
       border: 1px solid var(--gray-200);
-      background: #F3F4F6;
+      overflow: hidden;
+      background: #111827;
+      aspect-ratio: 4/3;
+      touch-action: pan-y;
+      cursor: grab;
+      user-select: none;
     }
+    .detail-carousel.dragging { cursor: grabbing; }
     .thumbs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -388,6 +470,16 @@
     }
 
     /* Cart Drawer */
+    .cart-summary-bar {
+      display: flex;
+      justify-content: space-between;
+      background: #F9FAFB;
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      margin-bottom: 10px;
+    }
     .cart-item {
       display: flex;
       align-items: center;
@@ -413,6 +505,11 @@
       margin: 14px 0;
       padding-top: 10px;
       border-top: 2px solid var(--black);
+    }
+    .cart-actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     /* Admin Forms */
@@ -511,7 +608,7 @@
   <main>
     <div class="section-meta">
       <span id="resultsCount">Carregando produtos...</span>
-      <span>Clique no produto para ver as <strong>4 fotos</strong></span>
+      <span>Arraste com o dedo ou mouse para ver as <strong>4 fotos</strong></span>
     </div>
     <div class="product-grid" id="productGrid"></div>
   </main>
@@ -522,7 +619,7 @@
     <span id="cartTotalFab">R$ 0,00</span>
   </button>
 
-  <!-- Modal Detalhes / 4 Fotos -->
+  <!-- Modal Detalhes / 4 Fotos com Swipe -->
   <div class="modal-backdrop" id="detailModal">
     <div class="modal">
       <div class="modal-header">
@@ -532,7 +629,12 @@
       <div class="modal-body">
         <div class="detail-layout">
           <div>
-            <img id="detailMainImg" class="main-photo" alt="Foto do produto" />
+            <div class="detail-carousel" id="detailCarousel">
+              <div class="carousel-track" id="detailTrack"></div>
+              <button type="button" class="carousel-arrow prev" id="detailPrev" aria-label="Foto anterior">&lsaquo;</button>
+              <button type="button" class="carousel-arrow next" id="detailNext" aria-label="Próxima foto">&rsaquo;</button>
+              <span class="photo-count" id="detailPhotoCounter">1 / 4</span>
+            </div>
             <div class="thumbs" id="detailThumbs"></div>
           </div>
           <div>
@@ -559,6 +661,10 @@
         <button class="close-btn" data-close="cartModal">&times;</button>
       </div>
       <div class="modal-body">
+        <div class="cart-summary-bar">
+          <span>Produtos diferentes: <strong id="cartDistinctCount">0</strong></span>
+          <span>Total de unidades: <strong id="cartUnitsCount">0</strong></span>
+        </div>
         <div id="cartItems"></div>
         <div class="cart-total">
           <span>Total</span>
@@ -568,9 +674,14 @@
           <label for="customerName">Seu nome / Empresa *</label>
           <input type="text" id="customerName" class="form-control" placeholder="Ex: João - Loja Tech" />
         </div>
-        <button class="btn btn-green" id="btnSendWhatsApp" style="width:100%;padding:12px;font-size:15px;">
-          Enviar Pedido para o WhatsApp
-        </button>
+        <div class="cart-actions-stack">
+          <button class="btn btn-green" id="btnSendWhatsApp" style="width:100%;padding:12px;font-size:15px;">
+            Enviar Pedido para o WhatsApp
+          </button>
+          <button class="btn btn-dark" id="btnGeneratePdf" style="width:100%;padding:11px;font-size:14px;">
+            Gerar / Imprimir Pedido em PDF
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -704,9 +815,17 @@
       'Monitores'
     ];
 
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     function makeSvg(title, subtitle, bg, accent) {
-      const safeTitle = String(title).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      const safeSub = String(subtitle).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const safeTitle = escapeHtml(title);
+      const safeSub = escapeHtml(subtitle);
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
         <rect width="800" height="600" fill="${bg}"/>
         <rect x="0" y="0" width="800" height="14" fill="${accent}"/>
@@ -890,7 +1009,7 @@
       const bar = document.getElementById('categoriesBar');
       const allCats = ['Todos', ...CATEGORIES];
       bar.innerHTML = allCats.map(c =>
-        `<button class="cat-btn ${state.selectedCategory === c ? 'active' : ''}" data-cat="${c}">${c}</button>`
+        `<button class="cat-btn ${state.selectedCategory === c ? 'active' : ''}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`
       ).join('');
       bar.querySelectorAll('.cat-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -901,10 +1020,10 @@
       });
 
       const select = document.getElementById('prodCategory');
-      select.innerHTML = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+      select.innerHTML = CATEGORIES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
 
       const filter = document.getElementById('adminCatFilter');
-      filter.innerHTML = allCats.map(c => `<option value="${c}">${c}</option>`).join('');
+      filter.innerHTML = allCats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
     }
 
     function getFilteredProducts() {
@@ -916,6 +1035,56 @@
       });
     }
 
+    function attachSwipeCarousel(container, track, totalSlides, onIndexChange, onTap) {
+      let currentIdx = 0;
+      let startX = 0;
+      let deltaX = 0;
+      let isPointerDown = false;
+      let moved = false;
+
+      function setIndex(idx, animate = true) {
+        currentIdx = Math.max(0, Math.min(totalSlides - 1, idx));
+        track.style.transition = animate ? 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+        track.style.transform = `translateX(-${currentIdx * 100}%)`;
+        if (onIndexChange) onIndexChange(currentIdx);
+      }
+
+      container.addEventListener('pointerdown', e => {
+        if (e.target.closest('button')) return;
+        isPointerDown = true;
+        moved = false;
+        startX = e.clientX;
+        deltaX = 0;
+        container.classList.add('dragging');
+        track.style.transition = 'none';
+      });
+
+      window.addEventListener('pointermove', e => {
+        if (!isPointerDown) return;
+        deltaX = e.clientX - startX;
+        if (Math.abs(deltaX) > 6) moved = true;
+        const pct = (deltaX / Math.max(1, container.clientWidth)) * 100;
+        track.style.transform = `translateX(${-currentIdx * 100 + pct}%)`;
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (!isPointerDown) return;
+        isPointerDown = false;
+        container.classList.remove('dragging');
+        const threshold = container.clientWidth * 0.18;
+        if (deltaX < -threshold && currentIdx < totalSlides - 1) {
+          setIndex(currentIdx + 1);
+        } else if (deltaX > threshold && currentIdx > 0) {
+          setIndex(currentIdx - 1);
+        } else {
+          setIndex(currentIdx);
+        }
+        if (!moved && onTap) onTap(currentIdx);
+      });
+
+      return { setIndex, getIndex: () => currentIdx };
+    }
+
     function renderProducts() {
       const grid = document.getElementById('productGrid');
       const items = getFilteredProducts();
@@ -924,22 +1093,34 @@
         grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Nenhum produto encontrado nesta categoria.</div>`;
         return;
       }
+
       grid.innerHTML = items.map(p => {
-        const cover = (p.photos && p.photos[0]) || makeSvg(p.name, p.category, '#111827', '#C8102E');
-        const photoCount = (p.photos || []).filter(Boolean).length || 1;
+        const photos = (p.photos && p.photos.length) ? p.photos.filter(Boolean) : [makeSvg(p.name, p.category, '#111827', '#C8102E')];
+        const slidesHtml = photos.map((src, i) =>
+          `<div class="carousel-slide"><img src="${src}" alt="${escapeHtml(p.name)} - foto ${i+1}" loading="lazy" /></div>`
+        ).join('');
+        const dotsHtml = photos.map((_, i) =>
+          `<button type="button" class="carousel-dot ${i === 0 ? 'active' : ''}" data-dot="${i}" aria-label="Foto ${i+1}"></button>`
+        ).join('');
+
         return `
           <article class="card">
-            <div class="card-img-wrap" data-detail="${p.id}">
-              <img src="${cover}" alt="${p.name}" loading="lazy" />
-              <span class="photo-count">${photoCount} fotos</span>
+            <div class="card-carousel" data-carousel="${p.id}">
+              <div class="carousel-track">${slidesHtml}</div>
+              ${photos.length > 1 ? `
+                <button type="button" class="carousel-arrow prev" aria-label="Foto anterior">&lsaquo;</button>
+                <button type="button" class="carousel-arrow next" aria-label="Próxima foto">&rsaquo;</button>
+              ` : ''}
+              <span class="photo-count" data-counter>1 / ${photos.length}</span>
+              ${photos.length > 1 ? `<div class="carousel-dots">${dotsHtml}</div>` : ''}
             </div>
             <div class="card-body">
-              <div class="card-cat">${p.category}</div>
-              <div class="card-title" data-detail="${p.id}">${p.name}</div>
-              <div class="card-desc">${p.description || ''}</div>
+              <div class="card-cat">${escapeHtml(p.category)}</div>
+              <div class="card-title" data-detail="${p.id}">${escapeHtml(p.name)}</div>
+              <div class="card-desc">${escapeHtml(p.description || '')}</div>
               <div class="card-price">${formatBRL(p.price)}<small>Preço de atacado</small></div>
               <div class="card-actions">
-                <button class="btn btn-outline btn-sm" data-detail="${p.id}">Ver 4 fotos</button>
+                <button class="btn btn-outline btn-sm" data-detail="${p.id}">Detalhes</button>
                 <button class="btn btn-primary btn-sm" data-add="${p.id}">+ Carrinho</button>
               </div>
             </div>
@@ -947,8 +1128,34 @@
         `;
       }).join('');
 
+      grid.querySelectorAll('.card-carousel').forEach(carousel => {
+        const prodId = carousel.dataset.carousel;
+        const p = state.products.find(x => x.id === prodId);
+        const photos = (p && p.photos && p.photos.length) ? p.photos.filter(Boolean) : [makeSvg(p?.name || '', '', '#111827', '#C8102E')];
+        const track = carousel.querySelector('.carousel-track');
+        const counter = carousel.querySelector('[data-counter]');
+        const dots = Array.from(carousel.querySelectorAll('.carousel-dot'));
+
+        const ctrl = attachSwipeCarousel(
+          carousel,
+          track,
+          photos.length,
+          idx => {
+            if (counter) counter.textContent = `${idx + 1} / ${photos.length}`;
+            dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+          },
+          idx => openDetail(prodId, idx)
+        );
+
+        const prevBtn = carousel.querySelector('.prev');
+        const nextBtn = carousel.querySelector('.next');
+        if (prevBtn) prevBtn.addEventListener('click', e => { e.stopPropagation(); ctrl.setIndex(ctrl.getIndex() - 1); });
+        if (nextBtn) nextBtn.addEventListener('click', e => { e.stopPropagation(); ctrl.setIndex(ctrl.getIndex() + 1); });
+        dots.forEach(d => d.addEventListener('click', e => { e.stopPropagation(); ctrl.setIndex(Number(d.dataset.dot)); }));
+      });
+
       grid.querySelectorAll('[data-detail]').forEach(el => {
-        el.addEventListener('click', () => openDetail(el.dataset.detail));
+        el.addEventListener('click', () => openDetail(el.dataset.detail, 0));
       });
       grid.querySelectorAll('[data-add]').forEach(el => {
         el.addEventListener('click', () => addToCart(el.dataset.add, 1));
@@ -956,7 +1163,9 @@
     }
 
     let currentDetailId = null;
-    function openDetail(id) {
+    let detailCtrl = null;
+
+    function openDetail(id, startPhotoIdx = 0) {
       const p = state.products.find(x => x.id === id);
       if (!p) return;
       currentDetailId = id;
@@ -968,36 +1177,56 @@
       document.getElementById('detailQty').value = 1;
 
       const photos = (p.photos && p.photos.length) ? p.photos.filter(Boolean) : [makeSvg(p.name, p.category, '#111827', '#C8102E')];
-      const mainImg = document.getElementById('detailMainImg');
+      const carousel = document.getElementById('detailCarousel');
+      const track = document.getElementById('detailTrack');
+      const counter = document.getElementById('detailPhotoCounter');
       const thumbs = document.getElementById('detailThumbs');
-      mainImg.src = photos[0];
-      thumbs.innerHTML = photos.map((src, i) =>
-        `<img src="${src}" class="thumb ${i === 0 ? 'active' : ''}" data-idx="${i}" alt="Foto ${i+1}" />`
+
+      track.innerHTML = photos.map((src, i) =>
+        `<div class="carousel-slide"><img src="${src}" alt="${escapeHtml(p.name)} - foto ${i+1}" /></div>`
       ).join('');
-      thumbs.querySelectorAll('.thumb').forEach(t => {
-        t.addEventListener('click', () => {
-          mainImg.src = photos[Number(t.dataset.idx)];
-          thumbs.querySelectorAll('.thumb').forEach(x => x.classList.remove('active'));
-          t.classList.add('active');
-        });
+
+      thumbs.innerHTML = photos.map((src, i) =>
+        `<img src="${src}" class="thumb ${i === startPhotoIdx ? 'active' : ''}" data-idx="${i}" alt="Foto ${i+1}" />`
+      ).join('');
+
+      detailCtrl = attachSwipeCarousel(carousel, track, photos.length, idx => {
+        counter.textContent = `${idx + 1} / ${photos.length}`;
+        thumbs.querySelectorAll('.thumb').forEach((t, i) => t.classList.toggle('active', i === idx));
       });
 
+      thumbs.querySelectorAll('.thumb').forEach(t => {
+        t.addEventListener('click', () => detailCtrl.setIndex(Number(t.dataset.idx)));
+      });
+
+      detailCtrl.setIndex(startPhotoIdx, false);
       document.getElementById('detailModal').classList.add('open');
     }
+
+    document.getElementById('detailPrev').addEventListener('click', () => {
+      if (detailCtrl) detailCtrl.setIndex(detailCtrl.getIndex() - 1);
+    });
+    document.getElementById('detailNext').addEventListener('click', () => {
+      if (detailCtrl) detailCtrl.setIndex(detailCtrl.getIndex() + 1);
+    });
 
     function addToCart(id, qty) {
       const p = state.products.find(x => x.id === id);
       if (!p) return;
       const existing = state.cart.find(c => c.id === id);
       if (existing) existing.qty += qty;
-      else state.cart.push({ id: p.id, name: p.name, price: p.price, photo: (p.photos && p.photos[0]) || '', qty });
+      else state.cart.push({ id: p.id, name: p.name, category: p.category, price: p.price, photo: (p.photos && p.photos[0]) || '', qty });
       updateCartUI();
     }
 
     function updateCartUI() {
-      const totalQty = state.cart.reduce((s, i) => s + i.qty, 0);
+      const distinctCount = state.cart.length;
+      const totalUnits = state.cart.reduce((s, i) => s + i.qty, 0);
       const totalVal = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
-      document.getElementById('cartCount').textContent = totalQty;
+
+      document.getElementById('cartCount').textContent = totalUnits;
+      document.getElementById('cartDistinctCount').textContent = distinctCount;
+      document.getElementById('cartUnitsCount').textContent = totalUnits;
       document.getElementById('cartTotalFab').textContent = formatBRL(totalVal);
       document.getElementById('cartTotalValue').textContent = formatBRL(totalVal);
 
@@ -1008,9 +1237,9 @@
       }
       container.innerHTML = state.cart.map(item => `
         <div class="cart-item">
-          <img src="${item.photo}" alt="${item.name}" />
+          <img src="${item.photo}" alt="${escapeHtml(item.name)}" />
           <div class="cart-item-info">
-            <div class="cart-item-title">${item.name}</div>
+            <div class="cart-item-title">${escapeHtml(item.name)}</div>
             <div class="cart-item-price">${item.qty}x ${formatBRL(item.price)} = <strong>${formatBRL(item.qty * item.price)}</strong></div>
           </div>
           <button class="btn btn-outline btn-sm" data-rem="${item.id}">&times;</button>
@@ -1039,22 +1268,109 @@
         alert('WhatsApp da loja não configurado no Painel Admin.');
         return;
       }
+
+      const distinctCount = state.cart.length;
+      const totalUnits = state.cart.reduce((s, i) => s + i.qty, 0);
+      const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+
       const lines = [
         '*NOVO PEDIDO ATACADO — DCN INFORMÁTICA*',
         `Cliente: ${customer}`,
+        `Número de itens: ${distinctCount} produto(s) (${totalUnits} unidade(s))`,
         '',
         '*Itens do pedido:*'
       ];
-      let total = 0;
-      state.cart.forEach(item => {
+      state.cart.forEach((item, idx) => {
         const sub = item.price * item.qty;
-        total += sub;
-        lines.push(`• ${item.qty}x ${item.name} (${formatBRL(item.price)}) = ${formatBRL(sub)}`);
+        lines.push(`${idx + 1}. ${item.qty}x ${item.name} (${formatBRL(item.price)}) = ${formatBRL(sub)}`);
       });
       lines.push('');
       lines.push(`*Total estimado: ${formatBRL(total)}*`);
+      lines.push('_Dica: use o botão "Gerar / Imprimir Pedido em PDF" no catálogo para anexar o PDF nesta conversa._');
+
       const url = `https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`;
       window.open(url, '_blank');
+    }
+
+    function generatePdfOrder() {
+      if (!state.cart.length) {
+        alert('Adicione pelo menos um produto ao carrinho para gerar o PDF.');
+        return;
+      }
+      const customer = document.getElementById('customerName').value.trim() || 'Cliente Atacado';
+      const distinctCount = state.cart.length;
+      const totalUnits = state.cart.reduce((s, i) => s + i.qty, 0);
+      const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const dateStr = new Date().toLocaleString('pt-BR');
+
+      const rowsHtml = state.cart.map((item, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong>${escapeHtml(item.name)}</strong><br><small style="color:#6B7280;">${escapeHtml(item.category || 'Atacado')}</small></td>
+          <td style="text-align:center;">${item.qty}</td>
+          <td style="text-align:right;">${formatBRL(item.price)}</td>
+          <td style="text-align:right;"><strong>${formatBRL(item.price * item.qty)}</strong></td>
+        </tr>
+      `).join('');
+
+      const logoHtml = state.settings.logo
+        ? `<img src="${state.settings.logo}" style="height:48px;object-fit:contain;" alt="Logo DCN" />`
+        : `<div style="background:#C8102E;color:#fff;font-weight:900;padding:8px 14px;border-radius:6px;font-size:18px;">DCN</div>`;
+
+      const printWin = window.open('', '_blank');
+      if (!printWin) {
+        alert('Permita pop-ups no navegador para gerar o PDF.');
+        return;
+      }
+
+      printWin.document.write(`
+        <!DOCTYPE html>
+        <html lang="pt-BR">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Pedido Atacado DCN — ${escapeHtml(customer)}</title>
+          <style>
+            body { font-family: Arial, Helvetica, sans-serif; color: #111; margin: 28px; }
+            .top { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #C8102E; padding-bottom: 14px; margin-bottom: 20px; }
+            .brand { display: flex; align-items: center; gap: 12px; }
+            .meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; background: #F9FAFB; border: 1px solid #E5E7EB; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 13px; }
+            table { width: 100%; border-collapse: collapse; font-size: 13px; }
+            th { background: #111; color: #fff; text-align: left; padding: 10px; }
+            td { border-bottom: 1px solid #E5E7EB; padding: 10px; vertical-align: top; }
+            .total-box { margin-top: 18px; text-align: right; font-size: 18px; font-weight: bold; }
+            @media print { .no-print { display: none; } }
+          </style>
+        </head>
+        <body>
+          <div class="no-print" style="margin-bottom:14px;text-align:right;">
+            <button onclick="window.print()" style="background:#C8102E;color:#fff;border:none;padding:10px 18px;border-radius:6px;font-weight:bold;cursor:pointer;">Salvar / Imprimir PDF</button>
+          </div>
+          <div class="top">
+            <div class="brand">${logoHtml}<div><h2 style="margin:0;">DCN Informática</h2><small style="color:#C8102E;font-weight:bold;">ORÇAMENTO / PEDIDO ATACADO</small></div></div>
+            <div style="text-align:right;font-size:12px;color:#6B7280;">Emitido em:<br><strong>${dateStr}</strong></div>
+          </div>
+          <div class="meta">
+            <div><strong>Cliente / Empresa:</strong><br>${escapeHtml(customer)}</div>
+            <div><strong>Número de Itens:</strong><br>${distinctCount} produto(s)</div>
+            <div><strong>Total de Unidades:</strong><br>${totalUnits} un.</div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Produto</th>
+                <th style="text-align:center;">Qtd</th>
+                <th style="text-align:right;">Unitário</th>
+                <th style="text-align:right;">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          <div class="total-box">Total Estimado: ${formatBRL(total)}</div>
+        </body>
+        </html>
+      `);
+      printWin.document.close();
     }
 
     function renderPhotoSlots() {
@@ -1118,8 +1434,8 @@
           <div style="display:flex;align-items:center;gap:10px;min-width:0;">
             <img src="${(p.photos && p.photos[0]) || ''}" style="width:48px;height:38px;object-fit:cover;border-radius:6px;background:#EEE;" />
             <div style="min-width:0;">
-              <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name}</div>
-              <div style="font-size:11.5px;color:#6B7280;">${p.category} • ${formatBRL(p.price)}</div>
+              <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.name)}</div>
+              <div style="font-size:11.5px;color:#6B7280;">${escapeHtml(p.category)} • ${formatBRL(p.price)}</div>
             </div>
           </div>
           <div style="display:flex;gap:6px;">
@@ -1187,140 +1503,4 @@
         img.src = state.settings.logo;
         img.style.display = 'block';
         empty.style.display = 'none';
-      } else {
-        img.style.display = 'none';
-        empty.style.display = 'inline';
       }
-    }
-
-    // Event Listeners
-    document.getElementById('searchInput').addEventListener('input', e => {
-      state.search = e.target.value;
-      renderProducts();
-    });
-
-    document.getElementById('btnOpenCart').addEventListener('click', () => {
-      updateCartUI();
-      document.getElementById('cartModal').classList.add('open');
-    });
-
-    document.getElementById('btnDetailAdd').addEventListener('click', () => {
-      if (!currentDetailId) return;
-      const qty = Math.max(1, parseInt(document.getElementById('detailQty').value, 10) || 1);
-      addToCart(currentDetailId, qty);
-      document.getElementById('detailModal').classList.remove('open');
-    });
-
-    document.getElementById('btnSendWhatsApp').addEventListener('click', sendWhatsApp);
-
-    document.getElementById('btnOpenAdmin').addEventListener('click', () => {
-      document.getElementById('pinInput').value = '';
-      document.getElementById('pinModal').classList.add('open');
-    });
-
-    document.getElementById('btnLoginPin').addEventListener('click', () => {
-      if (document.getElementById('pinInput').value.trim() === '1234') {
-        openAdmin();
-      } else {
-        alert('PIN incorreto. Use 1234.');
-      }
-    });
-
-    document.getElementById('btnQuickPreview').addEventListener('click', openAdmin);
-
-    document.querySelectorAll('[data-close]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.getElementById(btn.dataset.close).classList.remove('open');
-      });
-    });
-
-    document.getElementById('tabBtnProducts').addEventListener('click', () => {
-      document.getElementById('adminProductsTab').style.display = 'block';
-      document.getElementById('adminSettingsTab').style.display = 'none';
-      document.getElementById('tabBtnProducts').className = 'btn btn-primary btn-sm';
-      document.getElementById('tabBtnSettings').className = 'btn btn-outline btn-sm';
-    });
-
-    document.getElementById('tabBtnSettings').addEventListener('click', () => {
-      document.getElementById('adminProductsTab').style.display = 'none';
-      document.getElementById('adminSettingsTab').style.display = 'block';
-      document.getElementById('tabBtnProducts').className = 'btn btn-outline btn-sm';
-      document.getElementById('tabBtnSettings').className = 'btn btn-primary btn-sm';
-    });
-
-    document.getElementById('btnSearchPhotos').addEventListener('click', () => {
-      const name = document.getElementById('prodName').value.trim();
-      if (!name) return alert('Digite o nome do produto primeiro.');
-      window.open(`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(name)}`, '_blank');
-    });
-
-    document.getElementById('btnCancelEdit').addEventListener('click', clearForm);
-    document.getElementById('adminCatFilter').addEventListener('change', renderAdminList);
-
-    document.getElementById('btnResetDefaults').addEventListener('click', () => {
-      if (!confirm('Restaurar todos os produtos padrão de exemplo?')) return;
-      state.products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
-      saveProducts();
-      renderProducts();
-      renderAdminList();
-    });
-
-    document.getElementById('productForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const id = document.getElementById('prodId').value || ('prod-' + Date.now());
-      const name = document.getElementById('prodName').value.trim();
-      const category = document.getElementById('prodCategory').value;
-      const price = parseFloat(document.getElementById('prodPrice').value) || 0;
-      const description = document.getElementById('prodDesc').value.trim();
-      let photos = state.tempPhotos.filter(Boolean);
-      if (!photos.length) {
-        photos = make4Photos(name, category, 'Visão Frontal', 'Detalhes Técnicos', 'Garantia DCN');
-      }
-      const existingIdx = state.products.findIndex(x => x.id === id);
-      const record = { id, name, category, price, description, photos };
-      if (existingIdx >= 0) state.products[existingIdx] = record;
-      else state.products.unshift(record);
-      saveProducts();
-      renderProducts();
-      renderAdminList();
-      clearForm();
-      alert('Produto salvo com sucesso!');
-    });
-
-    document.getElementById('cfgLogoFile').addEventListener('change', e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      compressImage(file, 400, 0.85, dataUrl => {
-        state.settings.logo = dataUrl;
-        updateSettingsLogoPreview();
-      });
-    });
-
-    document.getElementById('btnRestoreLogo').addEventListener('click', () => {
-      state.settings.logo = '';
-      document.getElementById('cfgLogoUrl').value = '';
-      document.getElementById('cfgLogoFile').value = '';
-      updateSettingsLogoPreview();
-      applyBranding();
-      saveSettings();
-    });
-
-    document.getElementById('settingsForm').addEventListener('submit', e => {
-      e.preventDefault();
-      state.settings.whatsapp = document.getElementById('cfgWhatsapp').value.replace(/\D/g, '');
-      const urlVal = document.getElementById('cfgLogoUrl').value.trim();
-      if (urlVal) state.settings.logo = urlVal;
-      saveSettings();
-      applyBranding();
-      alert('Configurações salvas!');
-    });
-
-    // Init
-    loadData();
-    applyBranding();
-    renderCategories();
-    renderProducts();
-    updateCartUI();
-  </script>
-</body>
-</html>
