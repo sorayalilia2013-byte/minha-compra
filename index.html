@@ -66,4 +66,1261 @@
       background: var(--red);
       color: var(--white);
       font-weight: 900;
-      font-size:
+      font-size: 18px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      letter-spacing: 0.5px;
+    }
+    .brand-text h1 {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--black);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-text span {
+      font-size: 11px;
+      color: var(--red);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--red); color: var(--white); }
+    .btn-primary:hover { background: var(--red-dark); }
+    .btn-dark { background: var(--black); color: var(--white); }
+    .btn-dark:hover { background: #2D2D2D; }
+    .btn-outline { background: var(--white); color: var(--black); border: 1.5px solid var(--gray-200); }
+    .btn-outline:hover { background: var(--gray-100); }
+    .btn-green { background: var(--green); color: var(--white); }
+    .btn-green:hover { background: #15803D; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    /* Search & Categories */
+    .controls-bar {
+      max-width: 1200px;
+      margin: 16px auto 0;
+      padding: 0 16px;
+    }
+    .search-box {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: 10px;
+      font-size: 14px;
+      background: var(--white);
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--red); }
+    .categories {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .categories::-webkit-scrollbar { display: none; }
+    .cat-btn {
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--gray-200);
+      background: var(--white);
+      color: var(--gray-700);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cat-btn.active {
+      background: var(--red);
+      color: var(--white);
+      border-color: var(--red);
+    }
+
+    /* Grid */
+    main {
+      max-width: 1200px;
+      margin: 14px auto;
+      padding: 0 16px;
+    }
+    .section-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: var(--gray-500);
+    }
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .card-img-wrap {
+      position: relative;
+      background: #F3F4F6;
+      aspect-ratio: 4/3;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-count {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(17,17,17,0.78);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .card-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .card-cat {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--red);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--black);
+      margin-bottom: 6px;
+      line-height: 1.25;
+      cursor: pointer;
+    }
+    .card-desc {
+      font-size: 12.5px;
+      color: var(--gray-500);
+      margin-bottom: 12px;
+      line-height: 1.4;
+      flex: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-price {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--black);
+      margin-bottom: 10px;
+    }
+    .card-price small {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--gray-500);
+    }
+    .card-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .card-actions .btn { flex: 1; }
+
+    /* Floating Cart */
+    .fab-cart {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--red);
+      color: var(--white);
+      border: none;
+      border-radius: 999px;
+      padding: 14px 20px;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 8px 24px rgba(200, 16, 46, 0.35);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 45;
+    }
+    .fab-badge {
+      background: var(--black);
+      color: var(--white);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 12px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--white);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 780px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-sm { max-width: 440px; }
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--gray-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: var(--white);
+      z-index: 2;
+    }
+    .modal-header h2 { font-size: 17px; font-weight: 800; }
+    .close-btn {
+      border: none;
+      background: var(--gray-100);
+      color: var(--black);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .modal-body { padding: 18px; }
+
+    /* Gallery Modal */
+    .detail-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 700px) {
+      .detail-layout { grid-template-columns: 1fr; }
+    }
+    .main-photo {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--gray-200);
+      background: #F3F4F6;
+    }
+    .thumbs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .thumb {
+      aspect-ratio: 4/3;
+      width: 100%;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      opacity: 0.7;
+    }
+    .thumb.active { border-color: var(--red); opacity: 1; }
+    .qty-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .qty-input {
+      width: 72px;
+      text-align: center;
+      padding: 8px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* Cart Drawer */
+    .cart-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--gray-200);
+    }
+    .cart-item img {
+      width: 56px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+    .cart-item-info { flex: 1; min-width: 0; }
+    .cart-item-title { font-size: 13px; font-weight: 700; }
+    .cart-item-price { font-size: 12px; color: var(--gray-500); }
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 18px;
+      font-weight: 900;
+      margin: 14px 0;
+      padding-top: 10px;
+      border-top: 2px solid var(--black);
+    }
+
+    /* Admin Forms */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--gray-200);
+      padding-bottom: 10px;
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--gray-700);
+    }
+    .form-control {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: 8px;
+      font-size: 13.5px;
+      background: var(--white);
+    }
+    .form-control:focus { outline: none; border-color: var(--red); }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+    .photo-slots {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .photo-slot {
+      border: 1px dashed var(--gray-500);
+      border-radius: 8px;
+      padding: 8px;
+      background: var(--gray-100);
+    }
+    .photo-slot img {
+      width: 100%;
+      height: 70px;
+      object-fit: cover;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      background: #fff;
+    }
+    .admin-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: var(--white);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--gray-500);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <img id="headerLogoImg" class="brand-logo" alt="Logo DCN" style="display:none;" />
+        <div id="headerLogoDefault" class="brand-badge">DCN</div>
+        <div class="brand-text">
+          <h1>DCN Informática</h1>
+          <span>Catálogo Digital Atacado</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-dark btn-sm" id="btnOpenAdmin">Painel Admin</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="controls-bar">
+    <input type="search" id="searchInput" class="search-box" placeholder="Buscar produto, modelo ou descrição..." />
+    <div class="categories" id="categoriesBar"></div>
+  </div>
+
+  <main>
+    <div class="section-meta">
+      <span id="resultsCount">Carregando produtos...</span>
+      <span>Clique no produto para ver as <strong>4 fotos</strong></span>
+    </div>
+    <div class="product-grid" id="productGrid"></div>
+  </main>
+
+  <button class="fab-cart" id="btnOpenCart">
+    <span>Carrinho</span>
+    <span class="fab-badge" id="cartCount">0</span>
+    <span id="cartTotalFab">R$ 0,00</span>
+  </button>
+
+  <!-- Modal Detalhes / 4 Fotos -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="detailTitle">Produto</h2>
+        <button class="close-btn" data-close="detailModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-layout">
+          <div>
+            <img id="detailMainImg" class="main-photo" alt="Foto do produto" />
+            <div class="thumbs" id="detailThumbs"></div>
+          </div>
+          <div>
+            <div class="card-cat" id="detailCat"></div>
+            <h3 id="detailName" style="font-size:20px;margin-bottom:8px;"></h3>
+            <p id="detailDesc" style="font-size:14px;color:#374151;line-height:1.5;margin-bottom:14px;"></p>
+            <div class="card-price" id="detailPrice"></div>
+            <div class="qty-row">
+              <label for="detailQty" style="font-size:13px;font-weight:700;">Quantidade:</label>
+              <input type="number" id="detailQty" class="qty-input" value="1" min="1" />
+            </div>
+            <button class="btn btn-primary" id="btnDetailAdd" style="width:100%;padding:12px;font-size:15px;">Adicionar ao Carrinho</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Carrinho -->
+  <div class="modal-backdrop" id="cartModal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>Seu Pedido (Atacado)</h2>
+        <button class="close-btn" data-close="cartModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="cartItems"></div>
+        <div class="cart-total">
+          <span>Total</span>
+          <span id="cartTotalValue">R$ 0,00</span>
+        </div>
+        <div class="form-group">
+          <label for="customerName">Seu nome / Empresa *</label>
+          <input type="text" id="customerName" class="form-control" placeholder="Ex: João - Loja Tech" />
+        </div>
+        <button class="btn btn-green" id="btnSendWhatsApp" style="width:100%;padding:12px;font-size:15px;">
+          Enviar Pedido para o WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Login Admin -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>Acesso Painel Admin</h2>
+        <button class="close-btn" data-close="pinModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="pinInput">Digite o PIN de administrador (padrão: 1234)</label>
+          <input type="password" id="pinInput" class="form-control" inputmode="numeric" placeholder="****" />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary" id="btnLoginPin" style="flex:1;">Entrar</button>
+          <button class="btn btn-outline" id="btnQuickPreview">Prévia rápida</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Painel Admin -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Painel Administrativo — DCN</h2>
+        <button class="close-btn" data-close="adminModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="tabs">
+          <button class="btn btn-primary btn-sm" id="tabBtnProducts">Produtos</button>
+          <button class="btn btn-outline btn-sm" id="tabBtnSettings">Configurações da Loja</button>
+        </div>
+
+        <!-- Aba Produtos -->
+        <div id="adminProductsTab">
+          <form id="productForm" style="background:#F9FAFB;padding:14px;border-radius:10px;border:1px solid #E5E7EB;margin-bottom:18px;">
+            <input type="hidden" id="prodId" />
+            <h3 id="formTitle" style="font-size:15px;margin-bottom:12px;">Cadastrar Novo Produto</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Nome do Produto *</label>
+                <div style="display:flex;gap:6px;">
+                  <input type="text" id="prodName" class="form-control" required placeholder="Ex: GTX 750 4GB Revenger" />
+                  <button type="button" class="btn btn-outline btn-sm" id="btnSearchPhotos" title="Buscar fotos na internet">Buscar Fotos</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Categoria *</label>
+                <select id="prodCategory" class="form-control" required></select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Preço Atacado (R$) *</label>
+                <input type="number" step="0.01" min="0" id="prodPrice" class="form-control" required placeholder="460.00" />
+              </div>
+              <div class="form-group">
+                <label>Descrição Técnica</label>
+                <input type="text" id="prodDesc" class="form-control" placeholder="Memória, interface, saídas..." />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>4 Fotos do Produto (Cole URL ou faça upload)</label>
+              <div class="photo-slots" id="photoSlots"></div>
+            </div>
+
+            <div style="display:flex;gap:8px;">
+              <button type="submit" class="btn btn-primary">Salvar Produto</button>
+              <button type="button" class="btn btn-outline" id="btnCancelEdit">Limpar</button>
+            </div>
+          </form>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+            <h3 style="font-size:15px;">Produtos Cadastrados</h3>
+            <div style="display:flex;gap:8px;">
+              <select id="adminCatFilter" class="form-control" style="width:auto;padding:6px 10px;"></select>
+              <button class="btn btn-outline btn-sm" id="btnResetDefaults" type="button">Resetar Padrão</button>
+            </div>
+          </div>
+          <div id="adminProductList"></div>
+        </div>
+
+        <!-- Aba Configurações -->
+        <div id="adminSettingsTab" style="display:none;">
+          <form id="settingsForm" style="max-width:500px;">
+            <div class="form-group">
+              <label>Número do WhatsApp da Loja (com DDI + DDD, só números)</label>
+              <input type="text" id="cfgWhatsapp" class="form-control" placeholder="Ex: 5585999999999" />
+            </div>
+            <div class="form-group">
+              <label>URL da Logomarca (opcional)</label>
+              <input type="text" id="cfgLogoUrl" class="form-control" placeholder="https://..." />
+            </div>
+            <div class="form-group">
+              <label>Ou envie a Logomarca do celular/computador (PNG/JPG/WebP)</label>
+              <input type="file" id="cfgLogoFile" class="form-control" accept="image/*" />
+            </div>
+            <div class="form-group">
+              <label>Pré-visualização da Logo</label>
+              <div style="background:#F3F4F6;padding:12px;border-radius:8px;display:flex;align-items:center;gap:12px;">
+                <img id="cfgLogoPreview" style="height:48px;max-width:180px;object-fit:contain;display:none;" alt="Prévia Logo" />
+                <span id="cfgLogoEmpty" style="font-size:12px;color:#6B7280;">Usando badge padrão DCN</span>
+                <button type="button" class="btn btn-outline btn-sm" id="btnRestoreLogo" style="margin-left:auto;">Restaurar Padrão</button>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Salvar Configurações</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'dcn_catalogo_v3';
+    const SETTINGS_KEY = 'dcn_settings_v3';
+    const CATEGORIES = [
+      'Placas de Vídeo',
+      'Placas-mãe',
+      'Processadores',
+      'Memória RAM',
+      'Kits Upgrade',
+      'Gabinetes',
+      'Fontes',
+      'Armazenamento',
+      'Periféricos',
+      'Monitores'
+    ];
+
+    function makeSvg(title, subtitle, bg, accent) {
+      const safeTitle = String(title).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const safeSub = String(subtitle).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+        <rect width="800" height="600" fill="${bg}"/>
+        <rect x="0" y="0" width="800" height="14" fill="${accent}"/>
+        <rect x="60" y="80" width="680" height="420" rx="22" fill="rgba(255,255,255,0.06)" stroke="${accent}" stroke-width="3"/>
+        <text x="400" y="255" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="38" font-weight="bold">${safeTitle}</text>
+        <text x="400" y="320" text-anchor="middle" fill="#D1D5DB" font-family="Arial, sans-serif" font-size="24">${safeSub}</text>
+        <rect x="290" y="370" width="220" height="46" rx="23" fill="${accent}"/>
+        <text x="400" y="401" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="18" font-weight="bold">DCN INFORMÁTICA</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function make4Photos(name, detail1, detail2, detail3, detail4) {
+      return [
+        makeSvg(name, detail1, '#111827', '#C8102E'),
+        makeSvg(name, detail2, '#1F2937', '#C8102E'),
+        makeSvg(name, detail3, '#0F172A', '#DC2626'),
+        makeSvg(name, detail4, '#18181B', '#B91C1C')
+      ];
+    }
+
+    const DEFAULT_PRODUCTS = [
+      {
+        id: 'gpu-gtx750-revenger',
+        name: 'Placa de Vídeo GTX 750 4GB Revenger',
+        category: 'Placas de Vídeo',
+        price: 460.00,
+        description: '4GB GDDR5, 128-bit, PCI Express 3.0 x16, clock 1020MHz, saídas HDMI / DVI / VGA. Suporta até 3 monitores.',
+        photos: make4Photos('GTX 750 4GB', 'Revenger • Frontal Dual/Single Fan', 'Conexões: HDMI / DVI / VGA', 'Interface PCI Express 3.0 x16', 'Caixa & Garantia DCN')
+      },
+      {
+        id: 'gpu-rx550-pciex',
+        name: 'Placa de Vídeo RX 550 4GB PCIEX',
+        category: 'Placas de Vídeo',
+        price: 525.00,
+        description: 'AMD Radeon RX 550 4GB GDDR5, 128-bit, PCI Express 3.0, saídas HDMI / DisplayPort / DVI. Baixo consumo energético.',
+        photos: make4Photos('RX 550 4GB', 'PCIEX • Visão Principal', 'Saídas: HDMI / DisplayPort / DVI', 'Dissipador de Alta Eficiência', 'Embalagem & Acessórios')
+      },
+      {
+        id: 'gpu-gtx750ti-delta',
+        name: 'Placa de Vídeo GTX 750 Ti 4GB Delta',
+        category: 'Placas de Vídeo',
+        price: 560.00,
+        description: 'Aitek Delta NVIDIA GeForce GTX 750 Ti 4GB GDDR5, 128-bit, 1020MHz, PCIe 3.0 x16, saídas HDMI / DVI / VGA.',
+        photos: make4Photos('GTX 750 Ti 4GB', 'Aitek Delta • Visão Frontal', 'Conexões: HDMI / DVI / VGA', 'Slot PCIe 3.0 • 128-bit GDDR5', 'Caixa Original & Garantia')
+      },
+      {
+        id: 'mb-a520',
+        name: 'Placa-mãe A520 AM4 DDR4',
+        category: 'Placas-mãe',
+        price: 389.00,
+        description: 'Chipset A520, socket AM4, suporte Ryzen série 3000/4000/5000, slot M.2 NVMe e 2x DDR4.',
+        photos: make4Photos('Placa-mãe A520', 'Visão Geral ATX/mATX', 'Socket AM4 • M.2 NVMe', 'Painel Traseiro I/O', 'Embalagem & Cabos')
+      },
+      {
+        id: 'cpu-r5-5500',
+        name: 'Processador AMD Ryzen 5 5500',
+        category: 'Processadores',
+        price: 549.00,
+        description: '6 núcleos, 12 threads, até 4.2GHz, socket AM4, acompanha cooler box.',
+        photos: make4Photos('Ryzen 5 5500', 'Processador AM4 6C/12T', 'Clock Boost até 4.2GHz', 'Cooler Box Incluso', 'Caixa Lacrada')
+      },
+      {
+        id: 'ram-8gb-ddr4',
+        name: 'Memória RAM 8GB DDR4 3200MHz',
+        category: 'Memória RAM',
+        price: 119.00,
+        description: 'Módulo 8GB DDR4 3200MHz para desktop, alta estabilidade e compatibilidade Intel/AMD.',
+        photos: make4Photos('RAM 8GB DDR4', '3200MHz Desktop', 'Perfil Baixo / Dissipador', 'Contatos Dourados', 'Blister Protetor')
+      },
+      {
+        id: 'kit-a520-r5',
+        name: 'Kit Upgrade A520 + Ryzen 5 5500 + 16GB',
+        category: 'Kits Upgrade',
+        price: 1490.00,
+        description: 'Combo completo pronto para montagem: placa-mãe A520, Ryzen 5 5500 e 16GB (2x8GB) DDR4 3200MHz.',
+        photos: make4Photos('Kit Upgrade AM4', 'A520 + Ryzen 5 5500', '2x8GB DDR4 3200MHz', 'Testado em Bancada', 'Kit Completo DCN')
+      },
+      {
+        id: 'case-gamer',
+        name: 'Gabinete Gamer Mid Tower Vidro Temperado',
+        category: 'Gabinetes',
+        price: 189.00,
+        description: 'Lateral em vidro temperado, suporte ATX/mATX, excelente fluxo de ar e espaço para cable management.',
+        photos: make4Photos('Gabinete Gamer', 'Lateral Vidro Temperado', 'Painel Frontal Mesh', 'Espaço Interno ATX', 'Painel Superior USB')
+      },
+      {
+        id: 'psu-500w',
+        name: 'Fonte ATX 500W Real',
+        category: 'Fontes',
+        price: 135.00,
+        description: '500W real com PFC, cabos protegidos, ventoinha silenciosa 120mm e bivolt automático.',
+        photos: make4Photos('Fonte 500W', 'Ventoinha 120mm Silenciosa', 'Conectores 24p / CPU / PCIe', 'Especificações Elétricas', 'Caixa & Cabo')
+      },
+      {
+        id: 'ssd-480',
+        name: 'SSD SATA III 480GB',
+        category: 'Armazenamento',
+        price: 189.00,
+        description: 'Leitura até 500MB/s, formato 2.5" SATA III, ideal para acelerar inicialização e programas.',
+        photos: make4Photos('SSD 480GB', 'SATA III 2.5"', 'Leitura até 500MB/s', 'Conector SATA Dados/Energia', 'Embalagem Selada')
+      },
+      {
+        id: 'perif-kit',
+        name: 'Kit Teclado e Mouse Gamer USB',
+        category: 'Periféricos',
+        price: 89.00,
+        description: 'Teclado ABNT2 com iluminação LED e mouse óptico ergonômico com DPI ajustável.',
+        photos: make4Photos('Kit Gamer USB', 'Teclado ABNT2 LED', 'Mouse DPI Ajustável', 'Cabo Trançado USB', 'Caixa do Conjunto')
+      },
+      {
+        id: 'mon-21',
+        name: 'Monitor LED 21.5" Full HD HDMI/VGA',
+        category: 'Monitores',
+        price: 429.00,
+        description: 'Tela 21.5" 1920x1080 Full HD, entradas HDMI e VGA, bordas finas e suporte VESA.',
+        photos: make4Photos('Monitor 21.5"', 'Full HD 1920x1080', 'Entradas HDMI / VGA', 'Perfil Slim & Base', 'Traseira Padrão VESA')
+      }
+    ];
+
+    let state = {
+      products: [],
+      cart: [],
+      selectedCategory: 'Todos',
+      search: '',
+      settings: {
+        whatsapp: '5585999999999',
+        logo: ''
+      },
+      tempPhotos: ['', '', '', '']
+    };
+
+    function formatBRL(v) {
+      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function loadData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state.products = Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_PRODUCTS;
+        } else {
+          state.products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.products));
+        }
+      } catch (e) {
+        state.products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+      }
+
+      try {
+        const savedSettings = localStorage.getItem(SETTINGS_KEY);
+        if (savedSettings) {
+          state.settings = Object.assign({ whatsapp: '5585999999999', logo: '' }, JSON.parse(savedSettings));
+        }
+      } catch (e) {}
+    }
+
+    function saveProducts() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.products)); } catch (e) {}
+    }
+
+    function saveSettings() {
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings)); } catch (e) {}
+    }
+
+    function applyBranding() {
+      const img = document.getElementById('headerLogoImg');
+      const def = document.getElementById('headerLogoDefault');
+      if (state.settings.logo) {
+        img.src = state.settings.logo;
+        img.style.display = 'block';
+        def.style.display = 'none';
+      } else {
+        img.style.display = 'none';
+        def.style.display = 'inline-flex';
+      }
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById('categoriesBar');
+      const allCats = ['Todos', ...CATEGORIES];
+      bar.innerHTML = allCats.map(c =>
+        `<button class="cat-btn ${state.selectedCategory === c ? 'active' : ''}" data-cat="${c}">${c}</button>`
+      ).join('');
+      bar.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedCategory = btn.dataset.cat;
+          renderCategories();
+          renderProducts();
+        });
+      });
+
+      const select = document.getElementById('prodCategory');
+      select.innerHTML = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+
+      const filter = document.getElementById('adminCatFilter');
+      filter.innerHTML = allCats.map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    function getFilteredProducts() {
+      const q = state.search.trim().toLowerCase();
+      return state.products.filter(p => {
+        const matchCat = state.selectedCategory === 'Todos' || p.category === state.selectedCategory;
+        const matchQ = !q || p.name.toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('productGrid');
+      const items = getFilteredProducts();
+      document.getElementById('resultsCount').textContent = `${items.length} produto(s) encontrado(s)`;
+      if (!items.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Nenhum produto encontrado nesta categoria.</div>`;
+        return;
+      }
+      grid.innerHTML = items.map(p => {
+        const cover = (p.photos && p.photos[0]) || makeSvg(p.name, p.category, '#111827', '#C8102E');
+        const photoCount = (p.photos || []).filter(Boolean).length || 1;
+        return `
+          <article class="card">
+            <div class="card-img-wrap" data-detail="${p.id}">
+              <img src="${cover}" alt="${p.name}" loading="lazy" />
+              <span class="photo-count">${photoCount} fotos</span>
+            </div>
+            <div class="card-body">
+              <div class="card-cat">${p.category}</div>
+              <div class="card-title" data-detail="${p.id}">${p.name}</div>
+              <div class="card-desc">${p.description || ''}</div>
+              <div class="card-price">${formatBRL(p.price)}<small>Preço de atacado</small></div>
+              <div class="card-actions">
+                <button class="btn btn-outline btn-sm" data-detail="${p.id}">Ver 4 fotos</button>
+                <button class="btn btn-primary btn-sm" data-add="${p.id}">+ Carrinho</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-detail]').forEach(el => {
+        el.addEventListener('click', () => openDetail(el.dataset.detail));
+      });
+      grid.querySelectorAll('[data-add]').forEach(el => {
+        el.addEventListener('click', () => addToCart(el.dataset.add, 1));
+      });
+    }
+
+    let currentDetailId = null;
+    function openDetail(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      currentDetailId = id;
+      document.getElementById('detailTitle').textContent = p.category;
+      document.getElementById('detailCat').textContent = p.category;
+      document.getElementById('detailName').textContent = p.name;
+      document.getElementById('detailDesc').textContent = p.description || 'Sem descrição adicional.';
+      document.getElementById('detailPrice').innerHTML = `${formatBRL(p.price)}<small>Preço unitário atacado</small>`;
+      document.getElementById('detailQty').value = 1;
+
+      const photos = (p.photos && p.photos.length) ? p.photos.filter(Boolean) : [makeSvg(p.name, p.category, '#111827', '#C8102E')];
+      const mainImg = document.getElementById('detailMainImg');
+      const thumbs = document.getElementById('detailThumbs');
+      mainImg.src = photos[0];
+      thumbs.innerHTML = photos.map((src, i) =>
+        `<img src="${src}" class="thumb ${i === 0 ? 'active' : ''}" data-idx="${i}" alt="Foto ${i+1}" />`
+      ).join('');
+      thumbs.querySelectorAll('.thumb').forEach(t => {
+        t.addEventListener('click', () => {
+          mainImg.src = photos[Number(t.dataset.idx)];
+          thumbs.querySelectorAll('.thumb').forEach(x => x.classList.remove('active'));
+          t.classList.add('active');
+        });
+      });
+
+      document.getElementById('detailModal').classList.add('open');
+    }
+
+    function addToCart(id, qty) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      const existing = state.cart.find(c => c.id === id);
+      if (existing) existing.qty += qty;
+      else state.cart.push({ id: p.id, name: p.name, price: p.price, photo: (p.photos && p.photos[0]) || '', qty });
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const totalQty = state.cart.reduce((s, i) => s + i.qty, 0);
+      const totalVal = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById('cartCount').textContent = totalQty;
+      document.getElementById('cartTotalFab').textContent = formatBRL(totalVal);
+      document.getElementById('cartTotalValue').textContent = formatBRL(totalVal);
+
+      const container = document.getElementById('cartItems');
+      if (!state.cart.length) {
+        container.innerHTML = '<div class="empty-state" style="padding:20px;">Seu carrinho está vazio.</div>';
+        return;
+      }
+      container.innerHTML = state.cart.map(item => `
+        <div class="cart-item">
+          <img src="${item.photo}" alt="${item.name}" />
+          <div class="cart-item-info">
+            <div class="cart-item-title">${item.name}</div>
+            <div class="cart-item-price">${item.qty}x ${formatBRL(item.price)} = <strong>${formatBRL(item.qty * item.price)}</strong></div>
+          </div>
+          <button class="btn btn-outline btn-sm" data-rem="${item.id}">&times;</button>
+        </div>
+      `).join('');
+      container.querySelectorAll('[data-rem]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.cart = state.cart.filter(i => i.id !== btn.dataset.rem);
+          updateCartUI();
+        });
+      });
+    }
+
+    function sendWhatsApp() {
+      if (!state.cart.length) {
+        alert('Adicione pelo menos um produto ao carrinho.');
+        return;
+      }
+      const customer = document.getElementById('customerName').value.trim();
+      if (!customer) {
+        alert('Informe seu nome ou empresa para enviar o pedido.');
+        return;
+      }
+      const phone = (state.settings.whatsapp || '').replace(/\D/g, '');
+      if (!phone) {
+        alert('WhatsApp da loja não configurado no Painel Admin.');
+        return;
+      }
+      const lines = [
+        '*NOVO PEDIDO ATACADO — DCN INFORMÁTICA*',
+        `Cliente: ${customer}`,
+        '',
+        '*Itens do pedido:*'
+      ];
+      let total = 0;
+      state.cart.forEach(item => {
+        const sub = item.price * item.qty;
+        total += sub;
+        lines.push(`• ${item.qty}x ${item.name} (${formatBRL(item.price)}) = ${formatBRL(sub)}`);
+      });
+      lines.push('');
+      lines.push(`*Total estimado: ${formatBRL(total)}*`);
+      const url = `https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`;
+      window.open(url, '_blank');
+    }
+
+    function renderPhotoSlots() {
+      const wrap = document.getElementById('photoSlots');
+      wrap.innerHTML = [0, 1, 2, 3].map(i => `
+        <div class="photo-slot">
+          <img id="slotPreview${i}" src="${state.tempPhotos[i] || ''}" alt="Foto ${i+1}" style="${state.tempPhotos[i] ? '' : 'display:none;'}" />
+          <input type="text" class="form-control" id="slotUrl${i}" placeholder="URL Foto ${i+1}" value="${(state.tempPhotos[i] && !state.tempPhotos[i].startsWith('data:')) ? state.tempPhotos[i] : ''}" style="margin-bottom:4px;font-size:12px;" />
+          <input type="file" accept="image/*" id="slotFile${i}" style="font-size:11px;width:100%;" />
+        </div>
+      `).join('');
+
+      [0, 1, 2, 3].forEach(i => {
+        document.getElementById(`slotUrl${i}`).addEventListener('input', e => {
+          state.tempPhotos[i] = e.target.value.trim();
+          const img = document.getElementById(`slotPreview${i}`);
+          img.src = state.tempPhotos[i];
+          img.style.display = state.tempPhotos[i] ? 'block' : 'none';
+        });
+        document.getElementById(`slotFile${i}`).addEventListener('change', e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          compressImage(file, 700, 0.78, dataUrl => {
+            state.tempPhotos[i] = dataUrl;
+            const img = document.getElementById(`slotPreview${i}`);
+            img.src = dataUrl;
+            img.style.display = 'block';
+          });
+        });
+      });
+    }
+
+    function compressImage(file, maxW, quality, cb) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          cb(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderAdminList() {
+      const catFilter = document.getElementById('adminCatFilter').value;
+      const list = document.getElementById('adminProductList');
+      const items = state.products.filter(p => catFilter === 'Todos' || p.category === catFilter);
+      if (!items.length) {
+        list.innerHTML = '<div class="empty-state" style="padding:16px;">Nenhum produto nesta categoria.</div>';
+        return;
+      }
+      list.innerHTML = items.map(p => `
+        <div class="admin-list-item">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <img src="${(p.photos && p.photos[0]) || ''}" style="width:48px;height:38px;object-fit:cover;border-radius:6px;background:#EEE;" />
+            <div style="min-width:0;">
+              <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name}</div>
+              <div style="font-size:11.5px;color:#6B7280;">${p.category} • ${formatBRL(p.price)}</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-outline btn-sm" data-edit="${p.id}">Editar</button>
+            <button class="btn btn-primary btn-sm" data-del="${p.id}">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-edit]').forEach(btn => {
+        btn.addEventListener('click', () => editProduct(btn.dataset.edit));
+      });
+      list.querySelectorAll('[data-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!confirm('Excluir este produto?')) return;
+          state.products = state.products.filter(x => x.id !== btn.dataset.del);
+          saveProducts();
+          renderProducts();
+          renderAdminList();
+        });
+      });
+    }
+
+    function editProduct(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('prodId').value = p.id;
+      document.getElementById('prodName').value = p.name;
+      document.getElementById('prodCategory').value = p.category;
+      document.getElementById('prodPrice').value = p.price;
+      document.getElementById('prodDesc').value = p.description || '';
+      document.getElementById('formTitle').textContent = 'Editar Produto';
+      state.tempPhotos = [
+        (p.photos && p.photos[0]) || '',
+        (p.photos && p.photos[1]) || '',
+        (p.photos && p.photos[2]) || '',
+        (p.photos && p.photos[3]) || ''
+      ];
+      renderPhotoSlots();
+      document.getElementById('productForm').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function clearForm() {
+      document.getElementById('productForm').reset();
+      document.getElementById('prodId').value = '';
+      document.getElementById('formTitle').textContent = 'Cadastrar Novo Produto';
+      state.tempPhotos = ['', '', '', ''];
+      renderPhotoSlots();
+    }
+
+    function openAdmin() {
+      document.getElementById('pinModal').classList.remove('open');
+      document.getElementById('adminModal').classList.add('open');
+      document.getElementById('cfgWhatsapp').value = state.settings.whatsapp || '';
+      document.getElementById('cfgLogoUrl').value = (state.settings.logo && !state.settings.logo.startsWith('data:')) ? state.settings.logo : '';
+      updateSettingsLogoPreview();
+      clearForm();
+      renderAdminList();
+    }
+
+    function updateSettingsLogoPreview() {
+      const img = document.getElementById('cfgLogoPreview');
+      const empty = document.getElementById('cfgLogoEmpty');
+      if (state.settings.logo) {
+        img.src = state.settings.logo;
+        img.style.display = 'block';
+        empty.style.display = 'none';
+      } else {
+        img.style.display = 'none';
+        empty.style.display = 'inline';
+      }
+    }
+
+    // Event Listeners
+    document.getElementById('searchInput').addEventListener('input', e => {
+      state.search = e.target.value;
+      renderProducts();
+    });
+
+    document.getElementById('btnOpenCart').addEventListener('click', () => {
+      updateCartUI();
+      document.getElementById('cartModal').classList.add('open');
+    });
+
+    document.getElementById('btnDetailAdd').addEventListener('click', () => {
+      if (!currentDetailId) return;
+      const qty = Math.max(1, parseInt(document.getElementById('detailQty').value, 10) || 1);
+      addToCart(currentDetailId, qty);
+      document.getElementById('detailModal').classList.remove('open');
+    });
+
+    document.getElementById('btnSendWhatsApp').addEventListener('click', sendWhatsApp);
+
+    document.getElementById('btnOpenAdmin').addEventListener('click', () => {
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinModal').classList.add('open');
+    });
+
+    document.getElementById('btnLoginPin').addEventListener('click', () => {
+      if (document.getElementById('pinInput').value.trim() === '1234') {
+        openAdmin();
+      } else {
+        alert('PIN incorreto. Use 1234.');
+      }
+    });
+
+    document.getElementById('btnQuickPreview').addEventListener('click', openAdmin);
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById(btn.dataset.close).classList.remove('open');
+      });
+    });
+
+    document.getElementById('tabBtnProducts').addEventListener('click', () => {
+      document.getElementById('adminProductsTab').style.display = 'block';
+      document.getElementById('adminSettingsTab').style.display = 'none';
+      document.getElementById('tabBtnProducts').className = 'btn btn-primary btn-sm';
+      document.getElementById('tabBtnSettings').className = 'btn btn-outline btn-sm';
+    });
+
+    document.getElementById('tabBtnSettings').addEventListener('click', () => {
+      document.getElementById('adminProductsTab').style.display = 'none';
+      document.getElementById('adminSettingsTab').style.display = 'block';
+      document.getElementById('tabBtnProducts').className = 'btn btn-outline btn-sm';
+      document.getElementById('tabBtnSettings').className = 'btn btn-primary btn-sm';
+    });
+
+    document.getElementById('btnSearchPhotos').addEventListener('click', () => {
+      const name = document.getElementById('prodName').value.trim();
+      if (!name) return alert('Digite o nome do produto primeiro.');
+      window.open(`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(name)}`, '_blank');
+    });
+
+    document.getElementById('btnCancelEdit').addEventListener('click', clearForm);
+    document.getElementById('adminCatFilter').addEventListener('change', renderAdminList);
+
+    document.getElementById('btnResetDefaults').addEventListener('click', () => {
+      if (!confirm('Restaurar todos os produtos padrão de exemplo?')) return;
+      state.products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+      saveProducts();
+      renderProducts();
+      renderAdminList();
+    });
+
+    document.getElementById('productForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('prodId').value || ('prod-' + Date.now());
+      const name = document.getElementById('prodName').value.trim();
+      const category = document.getElementById('prodCategory').value;
+      const price = parseFloat(document.getElementById('prodPrice').value) || 0;
+      const description = document.getElementById('prodDesc').value.trim();
+      let photos = state.tempPhotos.filter(Boolean);
+      if (!photos.length) {
+        photos = make4Photos(name, category, 'Visão Frontal', 'Detalhes Técnicos', 'Garantia DCN');
+      }
+      const existingIdx = state.products.findIndex(x => x.id === id);
+      const record = { id, name, category, price, description, photos };
+      if (existingIdx >= 0) state.products[existingIdx] = record;
+      else state.products.unshift(record);
+      saveProducts();
+      renderProducts();
+      renderAdminList();
+      clearForm();
+      alert('Produto salvo com sucesso!');
+    });
+
+    document.getElementById('cfgLogoFile').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      compressImage(file, 400, 0.85, dataUrl => {
+        state.settings.logo = dataUrl;
+        updateSettingsLogoPreview();
+      });
+    });
+
+    document.getElementById('btnRestoreLogo').addEventListener('click', () => {
+      state.settings.logo = '';
+      document.getElementById('cfgLogoUrl').value = '';
+      document.getElementById('cfgLogoFile').value = '';
+      updateSettingsLogoPreview();
+      applyBranding();
+      saveSettings();
+    });
+
+    document.getElementById('settingsForm').addEventListener('submit', e => {
+      e.preventDefault();
+      state.settings.whatsapp = document.getElementById('cfgWhatsapp').value.replace(/\D/g, '');
+      const urlVal = document.getElementById('cfgLogoUrl').value.trim();
+      if (urlVal) state.settings.logo = urlVal;
+      saveSettings();
+      applyBranding();
+      alert('Configurações salvas!');
+    });
+
+    // Init
+    loadData();
+    applyBranding();
+    renderCategories();
+    renderProducts();
+    updateCartUI();
+  </script>
+</body>
+</html>
