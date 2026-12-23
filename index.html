@@ -445,4 +445,478 @@
 
         ctx.strokeStyle = '#E5E7EB';
         ctx.beginPath();
-        ctx.moveTo(24, curY
+        ctx.moveTo(24, curY + rowH);
+        ctx.lineTo(W - 24, curY + rowH);
+        ctx.stroke();
+
+        curY += rowH;
+      });
+
+      // Número de itens separado à esquerda e Valor Total à direita
+      curY += 18;
+      ctx.fillStyle = '#F3F4F6';
+      drawRoundedRect(ctx, 24, curY, 240, 56, 8);
+      ctx.fill();
+      ctx.fillStyle = '#374151';
+      ctx.font = '700 11.5px Arial';
+      ctx.fillText('NÚMERO DE ITENS', 40, curY + 22);
+      ctx.fillStyle = '#111827';
+      ctx.font = '900 18px Arial';
+      ctx.fillText(`${ord.totalItems} un.`, 40, curY + 45);
+
+      ctx.fillStyle = '#0B0D10';
+      drawRoundedRect(ctx, W - 344, curY, 320, 56, 8);
+      ctx.fill();
+      ctx.fillStyle = '#C8102E';
+      ctx.fillRect(W - 344, curY, 8, 56);
+      ctx.fillStyle = '#E5E7EB';
+      ctx.font = '700 11.5px Arial';
+      ctx.textAlign = 'right';
+      ctx.fillText('VALOR TOTAL', W - 40, curY + 22);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 20px Arial';
+      ctx.fillText(brl(ord.totalValue), W - 40, curY + 46);
+      ctx.textAlign = 'left';
+
+      // Rodapé
+      curY += 76;
+      ctx.fillStyle = '#4B5563';
+      ctx.font = '11px Arial';
+      ctx.fillText('Formas de pagamento: PIX à vista • Dinheiro • Cartão (consulte condições).', 24, curY);
+      ctx.fillText('Garantia de hardware conforme termos da DCN Informática. Pedido sujeito a estoque.', 24, curY + 17);
+
+      ctx.fillStyle = '#0B0D10';
+      ctx.fillRect(0, H - 34, W, 34);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 11px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText('DCN INFORMÁTICA • ATENDIMENTO & VENDAS ESPECIALIZADAS • TECNOLOGIA DE ALTA PERFORMANCE', W / 2, H - 13);
+      ctx.textAlign = 'left';
+
+      const pngDataUrl = canvas.toDataURL('image/jpeg', 0.9);
+      const base64 = pngDataUrl.split(',')[1];
+      const binary = atob(base64);
+      const imgBytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) imgBytes[i] = binary.charCodeAt(i);
+
+      const pageW = 595.28;
+      const pageH = 841.89;
+      const contentStream = `q ${pageW.toFixed(2)} 0 0 ${pageH.toFixed(2)} 0 0 cm /Im0 Do Q`;
+
+      const enc = new TextEncoder();
+      const parts = [];
+      const offsets = [0];
+      let pos = 0;
+
+      function pushStr(s) { const b = enc.encode(s); parts.push(b); pos += b.length; }
+      function pushBytes(b) { parts.push(b); pos += b.length; }
+
+      pushStr('%PDF-1.4\n');
+      offsets.push(pos);
+      pushStr('1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n');
+      offsets.push(pos);
+      pushStr('2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n');
+      offsets.push(pos);
+      pushStr(`3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >> endobj\n`);
+      offsets.push(pos);
+      pushStr(`4 0 obj << /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`);
+      pushBytes(imgBytes);
+      pushStr('\nendstream\nendobj\n');
+      offsets.push(pos);
+      pushStr(`5 0 obj << /Length ${contentStream.length} >>\nstream\n${contentStream}\nendstream\nendobj\n`);
+
+      const xrefPos = pos;
+      pushStr('xref\n0 6\n0000000000 65535 f \n');
+      for (let i = 1; i <= 5; i++) pushStr(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
+      pushStr(`trailer << /Size 6 /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+
+      return new Blob(parts, { type: 'application/pdf' });
+    }
+
+    function renderPrintSheet(ord) {
+      const rowsHtml = ord.items.map((it, idx) => {
+        const prod = products.find(p => String(p.id) === String(it.id));
+        const thumb = (prod && prod.photos && prod.photos[0]) || '';
+        return `
+          <tr>
+            <td style="width:62px;">${thumb ? `<img class="sheet-thumb" src="${esc(thumb)}" alt="" />` : '<div style="width:52px;height:52px;background:#111;color:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;">DCN</div>'}</td>
+            <td><strong>${idx + 1}. ${esc(it.name)}</strong>${prod && prod.desc ? `<br><span style="color:#6B7280;font-size:11px;">${esc(prod.desc)}</span>` : ''}</td>
+            <td class="ctr" style="width:56px;">${it.qty}</td>
+            <td class="num" style="width:100px;">${brl(it.price)}</td>
+            <td class="num" style="width:110px;"><strong>${brl(it.qty * it.price)}</strong></td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('printSheet').innerHTML = `
+        <div class="sheet-top">
+          <div class="sheet-brand">
+            ${storeCfg.logo ? `<img class="sheet-logo" src="${esc(storeCfg.logo)}" alt="Logo" />` : `<div class="sheet-badge">DCN</div>`}
+            <div>
+              <div style="font-size:20px;font-weight:900;">DCN INFORMÁTICA</div>
+              <div style="font-size:10.5px;color:#FCA5A5;font-weight:700;">SOLUÇÕES EM TECNOLOGIA &amp; HARDWARE</div>
+            </div>
+          </div>
+          <div class="sheet-tag-box">
+            <div class="sheet-tag-title">CATÁLOGO ATACADO</div>
+            <div class="sheet-tag-pill">PEDIDO • Nº #2026-${esc(ord.number)}</div>
+          </div>
+        </div>
+        <div class="sheet-meta-bar">
+          ${storeCfg.cnpj ? `<span>CNPJ: ${esc(storeCfg.cnpj)}</span>` : ''}
+          ${storeCfg.whatsapp ? `<span>| ${esc(formatPhoneDisplay(storeCfg.whatsapp))}</span>` : ''}
+          ${storeCfg.email ? `<span>| ${esc(storeCfg.email)}</span>` : ''}
+          ${storeCfg.address ? `<span>| ${esc(storeCfg.address)}</span>` : ''}
+        </div>
+        <div class="sheet-body">
+          <div class="sheet-section-bar">PEDIDO COMERCIAL Nº #2026-${esc(ord.number)}</div>
+          <div class="sheet-info-grid">
+            <div>• <strong>Cliente:</strong> ${esc(ord.customerName)}</div>
+            <div>• <strong>Data:</strong> ${esc(ord.date)}</div>
+            <div>• <strong>E-mail:</strong> ${esc(ord.customerEmail)}</div>
+            <div>• <strong>Total de Itens:</strong> ${ord.totalItems} un.</div>
+          </div>
+          <table class="sheet-table">
+            <thead>
+              <tr><th>Foto</th><th>Produto &amp; Descrição</th><th class="ctr">Qtd</th><th class="num">Unitário</th><th class="num">Subtotal</th></tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          <div class="sheet-summary">
+            <div class="sheet-summary-box">
+              <div style="font-size:11px;color:#6B7280;font-weight:700;">NÚMERO DE ITENS</div>
+              <div style="font-size:18px;font-weight:900;">${ord.totalItems} un.</div>
+            </div>
+            <div class="sheet-total-banner">
+              <span>VALOR TOTAL:</span>
+              <span>${brl(ord.totalValue)}</span>
+            </div>
+          </div>
+        </div>
+        <div class="sheet-bottom-bar">DCN INFORMÁTICA • ATENDIMENTO &amp; VENDAS ESPECIALIZADAS • TECNOLOGIA DE ALTA PERFORMANCE</div>
+      `;
+    }
+
+    async function deliverOrderPdfAndWhatsApp(ord) {
+      const fileName = `Pedido-DCN-${ord.number}.pdf`;
+      const pdfBlob = await buildVisualOrderPdfBlob(ord);
+      const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+      renderPrintSheet(ord);
+
+      const phone = (storeCfg.whatsapp || '').replace(/\D/g, '');
+      const waLines = [
+        `*PEDIDO #${ord.number} — DCN INFORMÁTICA*`,
+        storeCfg.cnpj ? `CNPJ: ${storeCfg.cnpj}` : '',
+        storeCfg.address ? `Endereço: ${storeCfg.address}` : '',
+        `Cliente: ${ord.customerName}`,
+        `E-mail: ${ord.customerEmail}`,
+        `Total de itens: ${ord.totalItems}`,
+        ...ord.items.map((i, idx) => `${idx + 1}. ${i.qty}x ${i.name} — ${brl(i.qty * i.price)}`),
+        `*Total: ${brl(ord.totalValue)}*`,
+        `Arquivo PDF: ${fileName}`
+      ].filter(Boolean);
+      const waUrl = phone
+        ? `https://wa.me/${phone}?text=${encodeURIComponent(waLines.join('\n'))}`
+        : `https://wa.me/?text=${encodeURIComponent(waLines.join('\n'))}`;
+
+      if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+        try {
+          await navigator.share({ title: fileName, text: waLines.join('\n'), files: [pdfFile] });
+          return;
+        } catch (e) {}
+      }
+
+      const url = URL.createObjectURL(pdfBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    function setNotice(msg) {
+      const box = document.getElementById('noticeBox');
+      const txt = document.getElementById('noticeText');
+      if (!box || !txt) return;
+      txt.textContent = msg || '';
+      box.classList.toggle('show', Boolean(msg));
+    }
+
+    function normalizeProduct(item, idx) {
+      const obj = item && typeof item === 'object' ? item : {};
+      const photos = Array.isArray(obj.photos) ? obj.photos.filter(Boolean).slice(0, 4) : [];
+      return { id: String(obj.id || `prod-${idx + 1}`), name: String(obj.name || 'Produto'), cat: String(obj.cat || obj.category || CATS[0]), price: Number(obj.price || 0), desc: String(obj.desc || obj.description || ''), photos, slide: 0 };
+    }
+
+    function load() {
+      products = DEFAULTS.map(normalizeProduct);
+      let storageOk = true;
+      try {
+        const rawV4 = localStorage.getItem(KEY_P);
+        if (rawV4 !== null) {
+          const parsed = JSON.parse(rawV4);
+          if (Array.isArray(parsed) && parsed.length > 0) products = parsed.map(normalizeProduct);
+          else setNotice('Catálogo salvo vazio; exibindo itens padrão.');
+        } else {
+          const rawV3 = localStorage.getItem(LEGACY_P);
+          if (rawV3) {
+            const parsedV3 = JSON.parse(rawV3);
+            if (Array.isArray(parsedV3) && parsedV3.length > 0) {
+              products = parsedV3.map(normalizeProduct);
+              localStorage.setItem(KEY_P, JSON.stringify(products));
+              document.getElementById('statusMsg').textContent = 'Dados v3 migrados';
+            }
+          }
+        }
+        const rawStore = localStorage.getItem(KEY_STORE);
+        if (rawStore) storeCfg = { ...storeCfg, ...JSON.parse(rawStore) };
+        else {
+          const rawLegacyS = localStorage.getItem(LEGACY_S);
+          if (rawLegacyS) storeCfg = { ...storeCfg, ...JSON.parse(rawLegacyS) };
+        }
+        const rawCust = localStorage.getItem(KEY_CUSTOMERS);
+        if (rawCust) customers = JSON.parse(rawCust) || [];
+        const rawOrders = localStorage.getItem(KEY_ORDERS);
+        if (rawOrders) orders = JSON.parse(rawOrders) || [];
+      } catch (e) {
+        storageOk = false;
+        document.getElementById('statusMsg').textContent = 'Modo memória';
+        setNotice('Armazenamento local bloqueado no navegador.');
+      }
+      if (storageOk && !products.length) products = DEFAULTS.map(normalizeProduct);
+      if (customers.length) activeCustomerEmail = customers[0].email || '';
+      syncStoreInputs(); syncCustomerFields(); applyBranding();
+    }
+
+    function syncStoreInputs() {
+      document.getElementById('waPhone').value = storeCfg.whatsapp || '';
+      document.getElementById('cnpjInput').value = storeCfg.cnpj || '';
+      document.getElementById('emailStoreInput').value = storeCfg.email || '';
+      document.getElementById('addressInput').value = storeCfg.address || '';
+      document.getElementById('emailWebhookInput').value = storeCfg.emailWebhook || '';
+      document.getElementById('logoUrl').value = (storeCfg.logo && !storeCfg.logo.startsWith('data:')) ? storeCfg.logo : '';
+      document.getElementById('logoPreviewBox').innerHTML = storeCfg.logo ? `<img src="${esc(storeCfg.logo)}" alt="Prévia Logo" />` : 'Sem logomarca';
+    }
+
+    function syncCustomerFields() {
+      const sel = document.getElementById('savedCustomerSelect');
+      sel.innerHTML = '<option value="">Clientes salvos...</option>' +
+        customers.map(c => `<option value="${esc(c.email)}" ${c.email === activeCustomerEmail ? 'selected' : ''}>${esc(c.name)} (${esc(c.email)})</option>`).join('');
+      const active = customers.find(c => c.email === activeCustomerEmail);
+      if (active) {
+        document.getElementById('custName').value = active.name || '';
+        document.getElementById('custWa').value = active.whatsapp || '';
+        document.getElementById('custEmail').value = active.email || '';
+        if (!document.getElementById('clientName').value) document.getElementById('clientName').value = active.name || '';
+        if (!document.getElementById('clientEmail').value) document.getElementById('clientEmail').value = active.email || '';
+      }
+    }
+
+    function applyBranding() {
+      const img = document.getElementById('headerLogo');
+      const badge = document.getElementById('headerBadge');
+      if (storeCfg.logo) { img.src = storeCfg.logo; img.style.display = 'block'; badge.style.display = 'none'; }
+      else { img.style.display = 'none'; badge.style.display = 'inline-flex'; }
+      const parts = [storeCfg.cnpj ? `CNPJ: ${storeCfg.cnpj}` : '', storeCfg.address || ''].filter(Boolean);
+      document.getElementById('headerMeta').textContent = parts.join(' • ');
+    }
+
+    function save() { try { localStorage.setItem(KEY_P, JSON.stringify(products)); setNotice(''); } catch (e) { setNotice('Limite de espaço do navegador atingido.'); } }
+    function saveStore() { try { localStorage.setItem(KEY_STORE, JSON.stringify(storeCfg)); } catch (e) { alert('Não foi possível salvar os dados da empresa.'); } }
+    function saveCustomersAndOrders() { try { localStorage.setItem(KEY_CUSTOMERS, JSON.stringify(customers)); localStorage.setItem(KEY_ORDERS, JSON.stringify(orders)); } catch (e) {} }
+
+    function renderPhotoSlots() {
+      const wrap = document.getElementById('photoSlots');
+      wrap.innerHTML = [0,1,2,3].map(i => {
+        const val = formPhotos[i] || '';
+        const urlVal = val.startsWith('data:') ? '' : val;
+        return `<div class="photo-slot"><div class="row" style="margin-bottom:0;"><strong style="font-size:12px;">Foto ${i+1}</strong>${val ? `<button type="button" class="btn btn-light btn-sm" data-rm-photo="${i}">Remover</button>` : ''}</div><div class="photo-preview">${val ? `<img src="${esc(val)}" alt="Prévia ${i+1}" />` : 'Sem foto'}</div><input type="file" accept="image/*" data-file-photo="${i}" style="padding:4px;font-size:11.5px;" /><input type="text" data-url-photo="${i}" value="${esc(urlVal)}" placeholder="Ou cole URL da imagem" style="padding:7px 9px;font-size:12px;" /></div>`;
+      }).join('');
+      wrap.querySelectorAll('[data-file-photo]').forEach(input => input.onchange = () => {
+        const file = input.files && input.files[0]; if (!file) return;
+        const idx = Number(input.dataset.filePhoto);
+        compressImage(file, 720, 0.78, dataUrl => { formPhotos[idx] = dataUrl; renderPhotoSlots(); });
+      });
+      wrap.querySelectorAll('[data-url-photo]').forEach(input => input.onchange = () => { formPhotos[Number(input.dataset.urlPhoto)] = input.value.trim(); renderPhotoSlots(); });
+      wrap.querySelectorAll('[data-rm-photo]').forEach(btn => btn.onclick = () => { formPhotos[Number(btn.dataset.rm-photo)] = ''; renderPhotoSlots(); });
+    }
+
+    function compressImage(file, maxW, quality, done) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxW / (img.width || maxW));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          done(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderCats() {
+      const el = document.getElementById('cats');
+      el.innerHTML = ['Todos', ...CATS].map(c => `<button type="button" class="cat ${activeCat===c?'active':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+      el.querySelectorAll('.cat').forEach(b => b.onclick = () => { activeCat = b.dataset.c; renderCats(); renderGrid(); });
+      document.getElementById('pCat').innerHTML = CATS.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    }
+
+    function renderGrid() {
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      const list = products.filter(p => (activeCat==='Todos' || p.cat===activeCat) && (!q || (p.name+p.desc+p.cat).toLowerCase().includes(q)));
+      document.getElementById('count').textContent = `${list.length} produto(s)`;
+      const grid = document.getElementById('grid');
+      if (!list.length) { grid.innerHTML = '<p style="color:#6B7280;padding:24px;">Nenhum produto encontrado.</p>'; return; }
+      grid.innerHTML = list.map(p => {
+        const photos = (p.photos && p.photos.length) ? p.photos.slice(0, 4) : [];
+        const total = Math.max(1, photos.length || 4);
+        const slides = photos.length
+          ? photos.map((src, i) => `<div class="slide"><img src="${esc(src)}" alt="${esc(p.name)} ${i+1}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'slide-placeholder',textContent:'Imagem indisponível'}))" /></div>`).join('')
+          : [0,1,2,3].map(i => `<div class="slide"><div class="slide-placeholder"><span>${esc(p.name)}</span><small style="opacity:.75;font-weight:400;">Foto ${i+1} / 4</small></div></div>`).join('');
+        return `<article class="card"><div class="carousel" data-carousel="${esc(p.id)}">${slides}</div><div class="photo-bar">${Array.from({length:total}, (_, i) => `<button type="button" class="photo-dot ${i===0?'active':''}" data-p="${esc(p.id)}" data-i="${i}" aria-label="Foto ${i+1}"></button>`).join('')}</div><div class="body"><div class="cat-tag">${esc(p.cat)}</div><div class="title">${esc(p.name)}</div><div class="desc">${esc(p.desc || '')}</div><div class="price">${brl(p.price)}</div><div class="actions"><button type="button" class="btn btn-red" data-add="${esc(p.id)}">+ Carrinho</button></div></div></article>`;
+      }).join('');
+
+      grid.querySelectorAll('.carousel').forEach(carousel => {
+        const card = carousel.closest('.card');
+        const dots = Array.from(card.querySelectorAll('.photo-dot'));
+        let rafId = null;
+        carousel.addEventListener('scroll', () => {
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(() => {
+            const idx = Math.max(0, Math.min(dots.length - 1, Math.round(carousel.scrollLeft / (carousel.clientWidth || 1))));
+            dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+          });
+        }, { passive:true });
+        dots.forEach(dot => dot.onclick = () => {
+          const idx = Number(dot.dataset.i);
+          carousel.scrollTo({ left: idx * carousel.clientWidth, behavior:'smooth' });
+          dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+        });
+      });
+
+      grid.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
+        const p = products.find(x => String(x.id) === String(b.dataset.add)); if (!p) return;
+        const item = cart.find(c => String(c.id) === String(p.id));
+        if (item) item.qty += 1; else cart.push({ id:p.id, name:p.name, cat:p.cat, price:p.price, qty:1 });
+        renderCart();
+      });
+    }
+
+    function renderCart() {
+      const qty = cart.reduce((s,i)=>s+i.qty,0);
+      const sum = cart.reduce((s,i)=>s+i.qty*i.price,0);
+      document.getElementById('cartQty').textContent = qty;
+      document.getElementById('cartItemsCount').textContent = qty;
+      document.getElementById('cartTotal').textContent = brl(sum);
+      document.getElementById('cartSum').textContent = brl(sum);
+      document.getElementById('cartList').innerHTML = cart.length
+        ? cart.map(i => `<div class="cart-item"><span>${i.qty}x ${esc(i.name)}</span><strong>${brl(i.qty*i.price)}</strong></div>`).join('')
+        : '<p style="color:#6B7280;font-size:13px;">Carrinho vazio.</p>';
+    }
+
+    function renderOrders() {
+      const wrap = document.getElementById('ordersList');
+      const filtered = activeCustomerEmail ? orders.filter(o => (o.customerEmail || '').toLowerCase() === activeCustomerEmail.toLowerCase()) : orders;
+      if (!filtered.length) { wrap.innerHTML = '<p style="color:#6B7280;font-size:13px;">Nenhum pedido registrado ainda para este cadastro.</p>'; return; }
+      wrap.innerHTML = filtered.map(o => `<div class="order-card"><div class="row" style="margin-bottom:6px;"><strong>Pedido #${esc(o.number)}</strong><span style="font-size:12px;color:#6B7280;">${esc(o.date)}</span></div><div style="font-size:12.5px;color:#374151;margin-bottom:6px;">Cliente: ${esc(o.customerName)} • ${esc(o.customerEmail)} • <strong>${o.totalItems} item(ns)</strong> • <strong>${brl(o.totalValue)}</strong></div><div style="font-size:12px;color:#6B7280;margin-bottom:8px;">${o.items.map(it => `${it.qty}x ${esc(it.name)}`).join(' | ')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn btn-dark btn-sm" data-pdf-order="${esc(o.number)}">Baixar PDF</button><button type="button" class="btn btn-red btn-sm" data-wa-order="${esc(o.number)}">PDF + WhatsApp</button></div></div>`).join('');
+      wrap.querySelectorAll('[data-pdf-order]').forEach(btn => btn.onclick = async () => {
+        const ord = orders.find(x => x.number === btn.dataset.pdfOrder);
+        if (!ord) return;
+        const blob = await buildVisualOrderPdfBlob(ord);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = `Pedido-DCN-${ord.number}.pdf`; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      });
+      wrap.querySelectorAll('[data-wa-order]').forEach(btn => btn.onclick = () => {
+        const ord = orders.find(x => x.number === btn.dataset.waOrder);
+        if (ord) deliverOrderPdfAndWhatsApp(ord);
+      });
+    }
+
+    async function trySendOrderEmailWebhook(ord) {
+      const url = (storeCfg.emailWebhook || window.DCN_EMAIL_WEBHOOK || '').trim();
+      if (!url) return;
+      try { await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ store:{ name:'DCN Informática', cnpj:storeCfg.cnpj, address:storeCfg.address, whatsapp:storeCfg.whatsapp }, order:ord }) }); } catch (e) {}
+    }
+
+    function clearForm() { document.getElementById('prodForm').reset(); document.getElementById('editId').value = ''; document.getElementById('formTitle').textContent = 'Cadastrar Novo Produto'; formPhotos = ['', '', '', '']; renderPhotoSlots(); }
+    function restoreDefaults() { try { localStorage.removeItem(KEY_P); } catch (e) {} products = DEFAULTS.map(normalizeProduct); save(); renderGrid(); renderAdmin(); }
+
+    function renderAdmin() {
+      const listEl = document.getElementById('adminList');
+      listEl.innerHTML = products.map(p => `<div class="cart-item"><div><strong>${esc(p.name)}</strong><br><small style="color:#6B7280;">${esc(p.cat)} • ${brl(p.price)}</small></div><div style="display:flex;gap:6px;"><button type="button" class="btn btn-light" data-edit="${esc(p.id)}">Editar</button><button type="button" class="btn btn-red" data-del="${esc(p.id)}">Excluir</button></div></div>`).join('');
+      listEl.querySelectorAll('[data-edit]').forEach(btn => btn.onclick = () => {
+        const p = products.find(x => String(x.id) === String(btn.dataset.edit)); if (!p) return;
+        document.getElementById('editId').value = p.id; document.getElementById('pName').value = p.name || '';
+        const catSelect = document.getElementById('pCat');
+        if (p.cat && ![...catSelect.options].some(o => o.value === p.cat)) catSelect.add(new Option(p.cat, p.cat));
+        catSelect.value = p.cat || CATS[0]; document.getElementById('pPrice').value = p.price ?? ''; document.getElementById('pDesc').value = p.desc || '';
+        formPhotos = [0,1,2,3].map(i => (p.photos && p.photos[i]) || ''); document.getElementById('formTitle').textContent = `Editando: ${p.name}`;
+        renderPhotoSlots(); document.querySelector('#adminModal .box')?.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      listEl.querySelectorAll('[data-del]').forEach(btn => btn.onclick = () => { products = products.filter(x => String(x.id) !== String(btn.dataset.del)); save(); renderGrid(); renderAdmin(); });
+    }
+
+    document.getElementById('search').oninput = renderGrid;
+    document.getElementById('noticeRestore').onclick = restoreDefaults;
+    document.getElementById('openCart').onclick = () => { syncCustomerFields(); renderCart(); document.getElementById('cartModal').classList.add('open'); };
+    document.getElementById('openClient').onclick = () => { syncCustomerFields(); renderOrders(); document.getElementById('clientModal').classList.add('open'); };
+    document.getElementById('openAdmin').onclick = () => { syncStoreInputs(); renderPhotoSlots(); renderAdmin(); document.getElementById('adminModal').classList.add('open'); };
+    document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => document.getElementById(b.dataset.close).classList.remove('open'));
+    document.getElementById('tabProfile').onclick = () => { document.getElementById('clientProfileTab').style.display='block'; document.getElementById('clientOrdersTab').style.display='none'; document.getElementById('tabProfile').className='btn btn-red btn-sm'; document.getElementById('tabOrders').className='btn btn-light btn-sm'; };
+    document.getElementById('tabOrders').onclick = () => { document.getElementById('clientProfileTab').style.display='none'; document.getElementById('clientOrdersTab').style.display='block'; document.getElementById('tabOrders').className='btn btn-red btn-sm'; document.getElementById('tabProfile').className='btn btn-light btn-sm'; renderOrders(); };
+    document.getElementById('saveCustomerBtn').onclick = () => {
+      const name = document.getElementById('custName').value.trim(), whatsapp = document.getElementById('custWa').value.replace(/\D/g,''), email = document.getElementById('custEmail').value.trim().toLowerCase();
+      if (!name || !whatsapp || !email) return alert('Preencha nome, WhatsApp e e-mail.');
+      const idx = customers.findIndex(c => c.email === email); const rec = { name, whatsapp, email };
+      if (idx >= 0) customers[idx] = rec; else customers.unshift(rec);
+      activeCustomerEmail = email; saveCustomersAndOrders(); syncCustomerFields(); renderOrders(); alert('Cadastro salvo!');
+    };
+    document.getElementById('savedCustomerSelect').onchange = e => { activeCustomerEmail = e.target.value; syncCustomerFields(); renderOrders(); };
+    document.getElementById('clearForm').onclick = clearForm;
+    document.getElementById('resetCat').onclick = restoreDefaults;
+    document.getElementById('logoFileInput').onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; compressImage(f, 420, 0.82, d => { storeCfg.logo = d; syncStoreInputs(); applyBranding(); }); };
+    document.getElementById('logoUrl').onchange = e => { storeCfg.logo = e.target.value.trim(); syncStoreInputs(); applyBranding(); };
+    document.getElementById('removeLogoBtn').onclick = () => { storeCfg.logo = ''; document.getElementById('logoFileInput').value = ''; syncStoreInputs(); applyBranding(); };
+    document.getElementById('saveStoreCfg').onclick = () => {
+      storeCfg.whatsapp = document.getElementById('waPhone').value.replace(/\D/g,'');
+      storeCfg.cnpj = document.getElementById('cnpjInput').value.trim();
+      storeCfg.email = document.getElementById('emailStoreInput').value.trim();
+      storeCfg.address = document.getElementById('addressInput').value.trim();
+      storeCfg.emailWebhook = document.getElementById('emailWebhookInput').value.trim();
+      const u = document.getElementById('logoUrl').value.trim();
+      if (u) storeCfg.logo = u;
+      saveStore(); applyBranding(); alert('Dados da empresa salvos!');
+    };
+    document.getElementById('prodForm').onsubmit = e => {
+      e.preventDefault(); const editVal = document.getElementById('editId').value.trim(); const photos = formPhotos.map(s => String(s || '').trim()).filter(Boolean).slice(0, 4);
+      const rec = { id: editVal || String(Date.now()), name: document.getElementById('pName').value.trim(), cat: document.getElementById('pCat').value, price: parseFloat(document.getElementById('pPrice').value) || 0, desc: document.getElementById('pDesc').value.trim(), photos, slide: 0 };
+      const idx = products.findIndex(x => String(x.id) === String(rec.id)); if (idx >= 0) products[idx] = rec; else products.unshift(rec);
+      save(); renderGrid(); renderAdmin(); clearForm();
+    };
+    document.getElementById('pdfAndWa').onclick = async () => {
+      if (!cart.length) return alert('Carrinho vazio.');
+      const cli = document.getElementById('clientName').value.trim(), email = document.getElementById('clientEmail').value.trim().toLowerCase();
+      if (!cli || !email) return alert('Informe seu nome/loja e seu e-mail.');
+      const totalItems = cart.reduce((s,i)=>s+i.qty,0), totalValue = cart.reduce((s,i)=>s+i.qty*i.price,0);
+      const ord = { number:String(Date.now()).slice(-6), date:new Date().toLocaleString('pt-BR'), customerName:cli, customerEmail:email, items:cart.map(i=>({...i})), totalItems, totalValue };
+      orders.unshift(ord);
+      if (!customers.some(c => c.email === email)) customers.unshift({ name:cli, whatsapp:'', email });
+      activeCustomerEmail = email; saveCustomersAndOrders();
+      trySendOrderEmailWebhook(ord);
+      await deliverOrderPdfAndWhatsApp(ord);
+      renderOrders();
+    };
+
+    load(); renderCats(); renderGrid(); renderCart();
+  </script>
+</body>
+</html>
