@@ -13,15 +13,17 @@
     .top { display:flex; align-items:center; justify-content:space-between; gap:10px; }
     .brand { display:flex; align-items:center; gap:10px; min-width:0; }
     .logo-img { height:42px; max-width:150px; object-fit:contain; border-radius:6px; display:none; }
-    .badge { background:var(--red); color:#fff; font-weight:900; padding:8px 12px; border-radius:8px; }
+    .badge { background:var(--red); color:#fff; font-weight:900; padding:8px 12px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; }
     .btn { border:none; border-radius:8px; padding:9px 13px; font-weight:700; cursor:pointer; font-size:13px; }
     .btn-red { background:var(--red); color:#fff; }
     .btn-dark { background:var(--black); color:#fff; }
     .btn-light { background:#fff; color:var(--black); border:1px solid var(--border); }
+    .notice { display:none; margin-top:10px; padding:10px 12px; border-radius:8px; background:#FEF2F2; border:1px solid #FECACA; color:#991B1B; font-size:12.5px; align-items:center; justify-content:space-between; gap:8px; }
+    .notice.show { display:flex; }
     .controls { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
     input, select { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; font-size:14px; background:#fff; }
     .cats { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; }
-    .cat { flex:0 0 auto; padding:7px 13px; border-radius:999px; border:1px solid var(--border); background:#fff; font-weight:700; font-size:12px; cursor:pointer; }
+    .cat { flex:0 0 auto; padding:7px 13px; border-radius:999px; border:1px solid var(--border); background:#fff; font-weight:700; font-size:12px; cursor:pointer; white-space:nowrap; }
     .cat.active { background:var(--red); color:#fff; border-color:var(--red); }
     .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:14px; margin-top:14px; }
     .card { background:#fff; border:1px solid var(--border); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }
@@ -61,6 +63,10 @@
           </div>
         </div>
         <button type="button" class="btn btn-dark" id="openAdmin">Admin</button>
+      </div>
+      <div class="notice" id="noticeBox">
+        <span id="noticeText"></span>
+        <button type="button" class="btn btn-light" id="noticeRestore">Restaurar</button>
       </div>
       <div class="controls">
         <input type="search" id="search" placeholder="Buscar placa de vídeo, kit, memória..." />
@@ -120,4 +126,14 @@
       </form>
       <div class="form-grid" style="margin-bottom:10px;">
         <input type="text" id="waPhone" placeholder="WhatsApp loja (ex: 5585999999999)" />
-        <input type="text" id="logoUrl" placeholder="
+        <input type="text" id="logoUrl" placeholder="URL da Logo (opcional)" />
+      </div>
+      <div style="margin-bottom:12px;">
+        <button class="btn btn-dark" type="button" id="saveWa">Salvar Configurações</button>
+      </div>
+      <div id="adminList"></div>
+    </div>
+  </div>
+
+  <script>
+    const CATS = ['Placas de Vídeo','
