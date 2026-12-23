@@ -109,7 +109,7 @@
       <div class="row" style="margin-top:4px;font-weight:900;font-size:17px;"><span>Total</span><span id="cartSum">R$ 0,00</span></div>
       <input type="text" id="clientName" placeholder="Seu nome / Loja" style="margin-bottom:10px;" />
       <button type="button" class="btn btn-red" id="pdfAndWa" style="width:100%;">Gerar PDF e Enviar no WhatsApp</button>
-      <div class="hint">Abre a tela para salvar/imprimir o PDF e já direciona para o WhatsApp da loja com os itens e quantidades. Se o navegador não anexar o PDF sozinho, anexe o arquivo salvo na conversa.</div>
+      <div class="hint">Abre o WhatsApp com o resumo do pedido e prepara a tela de PDF/impressão (se o navegador bloquear a segunda janela, use o link/Blob aberto ou anexe o PDF salvo na conversa).</div>
     </div>
   </div>
 
@@ -544,8 +544,8 @@
     document.getElementById('pdfAndWa').onclick = () => {
       if (!cart.length) return alert('Carrinho vazio.');
       const cli = document.getElementById('clientName').value.trim() || 'Cliente';
-      const totalItems = cart.reduce((s,i)=>s+i.qty,0);
-      const totalValue = cart.reduce((s,i)=>s+i.qty*i.price,0);
+      const totalItems = cart.reduce((s, i) => s + i.qty, 0);
+      const totalValue = cart.reduce((s, i) => s + i.qty * i.price, 0);
       const phone = (storeCfg.whatsapp || '').replace(/\D/g, '');
 
       const lines = [
@@ -554,48 +554,59 @@
         storeCfg.address ? `Endereço: ${storeCfg.address}` : '',
         `Cliente: ${cli}`,
         `Total de itens: ${totalItems}`,
-        ...cart.map((i,idx)=>`${idx+1}. ${i.qty}x ${i.name} — ${brl(i.qty*i.price)}`),
+        ...cart.map((i, idx) => `${idx + 1}. ${i.qty}x ${i.name} — ${brl(i.qty * i.price)}`),
         `Total: ${brl(totalValue)}`
       ].filter(Boolean);
-
-      const rowsHtml = cart.map((i,idx) => `
-        <tr>
-          <td style="padding:8px;border-bottom:1px solid #E5E7EB;">${idx+1}</td>
-          <td style="padding:8px;border-bottom:1px solid #E5E7EB;">${esc(i.name)}</td>
-          <td style="padding:8px;border-bottom:1px solid #E5E7EB;text-align:center;">${i.qty}</td>
-          <td style="padding:8px;border-bottom:1px solid #E5E7EB;text-align:right;">${brl(i.price)}</td>
-          <td style="padding:8px;border-bottom:1px solid #E5E7EB;text-align:right;"><strong>${brl(i.qty*i.price)}</strong></td>
-        </tr>
-      `).join('');
-
-      const pdfWin = window.open('', '_blank');
-      if (pdfWin) {
-        pdfWin.document.write(`
-          <!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Pedido DCN Informática</title>
-          <style>body{font-family:Arial,sans-serif;padding:24px;color:#111}table{width:100%;border-collapse:collapse;margin-top:14px}th{background:#111;color:#fff;padding:8px;text-align:left}</style></head>
-          <body>
-            <div style="display:flex;align-items:center;gap:12px;border-bottom:3px solid #C8102E;padding-bottom:12px;">
-              ${storeCfg.logo ? `<img src="${esc(storeCfg.logo)}" style="height:54px;object-fit:contain;" />` : ''}
-              <div>
-                <h2 style="margin:0;">DCN Informática — Pedido Atacado</h2>
-                <div style="font-size:12px;color:#555;">${esc(storeCfg.cnpj ? 'CNPJ: ' + storeCfg.cnpj : '')} ${storeCfg.address ? '• ' + esc(storeCfg.address) : ''}</div>
-              </div>
-            </div>
-            <p style="margin-top:12px;"><strong>Cliente:</strong> ${esc(cli)} &nbsp;|&nbsp; <strong>Total de itens:</strong> ${totalItems}</p>
-            <table><thead><tr><th>#</th><th>Produto</th><th style="text-align:center;">Qtd</th><th style="text-align:right;">Unit.</th><th style="text-align:right;">Subtotal</th></tr></thead><tbody>${rowsHtml}</tbody></table>
-            <h3 style="text-align:right;margin-top:14px;">Total: ${brl(totalValue)}</h3>
-            <script>window.onload=function(){window.print();};<\/script>
-          </body></html>
-        `);
-        pdfWin.document.close();
-      } else {
-        alert('Permita pop-ups para gerar o PDF.');
-      }
 
       const waUrl = phone
         ? `https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`
         : `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
-      setTimeout(() => window.open(waUrl, '_blank'), 350);
+
+      const rowsHtml = cart.map((i, idx) => `
+        <tr>
+          <td style="padding:8px;border-bottom:1px solid #E5E7EB;">${idx + 1}</td>
+          <td style="padding:8px;border-bottom:1px solid #E5E7EB;">${esc(i.name)}</td>
+          <td style="padding:8px;border-bottom:1px solid #E5E7EB;text-align:center;">${i.qty}</td>
+          <td style="padding:8px;border-bottom:1px solid #E5E7EB;text-align:right;">${brl(i.price)}</td>
+          <td style="padding:8px;border-bottom:1px solid #E5E7EB;text-align:right;"><strong>${brl(i.qty * i.price)}</strong></td>
+        </tr>
+      `).join('');
+
+      const pdfHtml = `
+        <!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Pedido DCN Informática</title>
+        <style>body{font-family:Arial,sans-serif;padding:24px;color:#111}table{width:100%;border-collapse:collapse;margin-top:14px}th{background:#111;color:#fff;padding:8px;text-align:left}</style></head>
+        <body>
+          <div style="display:flex;align-items:center;gap:12px;border-bottom:3px solid #C8102E;padding-bottom:12px;">
+            ${storeCfg.logo ? `<img src="${esc(storeCfg.logo)}" style="height:54px;object-fit:contain;" />` : ''}
+            <div>
+              <h2 style="margin:0;">DCN Informática — Pedido Atacado</h2>
+              <div style="font-size:12px;color:#555;">${esc(storeCfg.cnpj ? 'CNPJ: ' + storeCfg.cnpj : '')} ${storeCfg.address ? '• ' + esc(storeCfg.address) : ''}</div>
+            </div>
+          </div>
+          <p style="margin-top:12px;"><strong>Cliente:</strong> ${esc(cli)} &nbsp;|&nbsp; <strong>Total de itens:</strong> ${totalItems}</p>
+          <table><thead><tr><th>#</th><th>Produto</th><th style="text-align:center;">Qtd</th><th style="text-align:right;">Unit.</th><th style="text-align:right;">Subtotal</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+          <h3 style="text-align:right;margin-top:14px;">Total: ${brl(totalValue)}</h3>
+          <script>window.onload=function(){setTimeout(function(){window.print();},200);};<\/script>
+        </body></html>
+      `;
+
+      const waWin = window.open(waUrl, '_blank', 'noopener,noreferrer');
+
+      let pdfWin = window.open('', '_blank');
+      if (pdfWin && pdfWin.document) {
+        pdfWin.document.open();
+        pdfWin.document.write(pdfHtml);
+        pdfWin.document.close();
+      } else {
+        const blob = new Blob([pdfHtml], { type: 'text/html;charset=utf-8' });
+        const blobUrl = URL.createObjectURL(blob);
+        if (!waWin) {
+          window.location.href = waUrl;
+        } else {
+          window.open(blobUrl, '_blank');
+        }
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+      }
     };
 
     load();
